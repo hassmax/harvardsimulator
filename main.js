@@ -69,11 +69,12 @@ const FACADES = {
   // Wasserstein: pale cream limestone in large smooth panels, tall narrow deeply recessed windows in pairs
   limestone2:  { draw: drawWCC },
   hauser:      { draw: drawHauser },
-  poundbrick:  { draw: (g, w, h) => drawRibbonBrick(g, w, h, '#58413b', '#47332f', false) },
+  poundbrick:  { draw: drawPound },
   griswold:    { draw: (g, w, h) => drawRibbonBrick(g, w, h, '#5d4648', '#4a3739', true) },
   brownstone:  { wall: '#7e4f3d', trim: '#c9a98c', glass: '#26303b', blocks: true, win: 'arch', lintel: '#c7ad8a' },
   // Austin Hall: coursed red-brown Longmeadow sandstone, buff Ohio-sandstone trim (checker band and base are added as bands)
   austin:      { draw: drawAustin, full: true },
+  austinwing:  { draw: drawAustinWing, full: true },
   stucco:      { wall: '#ece3cc', trim: '#ffffff', glass: '#2a3742', win: 'one', lintel: '#d9cfb6' },
   tan:         { wall: '#c9a77c', trim: '#f4efe6', glass: '#26303b', win: 'one', lintel: '#b08d62' },
   cream:       { wall: '#e8dcc0', trim: '#ffffff', glass: '#26303b', win: 'one', lintel: '#cfc2a3' },
@@ -201,9 +202,40 @@ function drawAustin(g, w, h) {
   // red stone pilaster strips between bays
   g.fillStyle = 'rgba(60,20,10,.25)'; g.fillRect(0, Y(11.4), 10, Y(5.4) - Y(11.4)); g.fillRect(w - 10, Y(11.4), 10, Y(5.4) - Y(11.4));
 }
+// Austin's lower side wings (8.5 m): rusticated base, two rows of windows in red ashlar, buff frieze and eaves
+function drawAustinWing(g, w, h) {
+  const Y = m => h * (1 - m / 8.5);
+  g.fillStyle = '#8a4a3b'; g.fillRect(0, 0, w, h);
+  for (let y = Y(7.4), r = 0; y < Y(1.3); y += r % 2 ? 12 : 22, r++) {
+    for (let x = (r % 3) * 14 - 40; x < w; x += 38) { const v = (Math.random() - .5) * 34; g.fillStyle = `rgba(${v > 0 ? '255,200,180' : '40,0,0'},${Math.abs(v) / 255})`; g.fillRect(x + 1.5, y + 1.5, 36, (r % 2 ? 12 : 22) - 1.5); }
+    g.fillStyle = '#6a3528'; g.fillRect(0, y, w, 1.5);
+  }
+  g.fillStyle = '#c4b89c'; g.fillRect(0, Y(1.3), w, h - Y(1.3)); g.fillStyle = 'rgba(0,0,0,.22)'; for (let y = Y(1.3); y < h; y += 16) g.fillRect(0, y, w, 2);
+  g.fillStyle = '#d3c5a2'; g.fillRect(0, Y(8.5), w, Y(7.4) - Y(8.5));
+  for (const [y0, y1] of [[2.0, 3.9], [4.7, 6.7]]) for (const x of [54, 140]) {
+    g.fillStyle = '#d6c7a2'; g.fillRect(x - 5, Y(y1) - 5, 72, Y(y0) - Y(y1) + 10);
+    glassFill(g, x, Y(y1), 62, Y(y0) - Y(y1), '#26303b');
+    g.fillStyle = '#e8dfc8'; g.fillRect(x + 29, Y(y1), 3, Y(y0) - Y(y1)); g.fillRect(x, (Y(y0) + Y(y1)) / 2, 62, 3);
+  }
+}
+// Pound Hall: dark brown brick; each bay a stack of windows set in concrete head and sill bands, louvers under the glass (photo)
+function drawPound(g, w, h) {
+  brickBond(g, w, h, '#57403a', '#46332e');
+  const x0 = 70, ww = 116;
+  g.fillStyle = '#c3bdb0'; g.fillRect(x0 - 14, 26, ww + 28, 22); g.fillRect(x0 - 14, 196, ww + 28, 24); // concrete head + sill
+  glassFill(g, x0, 48, ww, 120, '#34404a');
+  g.fillStyle = '#9aa0a3'; g.fillRect(x0, 168, ww, 28); g.fillStyle = 'rgba(0,0,0,.3)'; for (let y = 171; y < 196; y += 5) g.fillRect(x0, y, ww, 1.5);
+  g.fillStyle = '#5b6266'; g.fillRect(x0 + ww / 2 - 2, 48, 4, 120); g.fillRect(x0, 48, 4, 148); g.fillRect(x0 + ww - 4, 48, 4, 148);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 - 14, 48, ww + 28, 4);
+}
 let bandTex = null;
 function getBandTex() {
   return bandTex || (bandTex = {
+    concrete: canvasTex(256, 64, (g, w, h) => { // board-formed concrete parapet (Pound)
+      g.fillStyle = '#c3bdb0'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .06})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 2); }
+      g.fillStyle = 'rgba(0,0,0,.12)'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 1.5, h); g.fillRect(0, h - 4, w, 4);
+    }),
     checker: canvasTex(256, 64, (g, w, h) => { // Austin's red-and-buff checkerboard frieze
       g.fillStyle = '#8a4a3b'; g.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) if (((x + y) / 16) % 2) { g.fillStyle = '#d3c39d'; g.fillRect(x, y, 16, 16); }
@@ -219,7 +251,7 @@ function getBandTex() {
   });
 }
 // Bands of a different material on particular buildings (from photos): [texture, y0, y1], negative = metres below the top
-const BANDS = {};
+const BANDS = { 'Pound Hall': [['concrete', -1.7, .7]] }; // Pound's thick concrete top band (photo)
 function facade(style) {
   if (facadeTex[style]) return facadeTex[style];
   const S = FACADES[style] || FACADES.brick;
@@ -1062,12 +1094,44 @@ function buildOrnaments(data) {
   }
 
   // Wasserstein Hall: variegated limestone with arched entrance porches on Mass Ave (Robert A.M. Stern, 2011)
-  if (F.wcc_arches) {
-    const [ax, az, bx, bz] = F.wcc_arches, L = Math.hypot(bx - ax, bz - az), k = Math.min(1, (L - .6) / 17);
-    // the pavilion stands at the Mass Ave (west) end of the north front
-    const shift = -(L / 2 - 17 * k / 2 - 1.5) * Math.sign(bx - ax || 1); // toward whichever end is further west
-    archPorch(F.wcc_arches, { W: 17 * k, H: 20.5, D: 1.8, aw: 4.4 * k, spring: 3.4, gap: 5.5 * k, color: 0xe3dccb, trim: 0xd9d1bf,
+  // Wasserstein / WCC: a full-height projecting pavilion at each end of the Mass Ave front (north on Everett St,
+  // south on the plaza shared with Pound Hall), with three tall arches cut into its base and a window grid above (photos)
+  for (const key of ['wcc_arches', 'wcc_arches_south']) {
+    const e = F[key]; if (!e) continue;
+    const [ax, az, bx, bz] = e, L = Math.hypot(bx - ax, bz - az), k = Math.min(1, (L - .6) / 17);
+    const shift = -Math.max(0, L / 2 - 17 * k / 2 - 1.5) * Math.sign(bx - ax || 1); // toward the Mass Ave (west) end
+    archPorch(e, { W: 17 * k, H: 20.5, D: 1.8, aw: 4.4 * k, spring: 3.4, gap: 5.5 * k, color: 0xe3dccb, trim: 0xd9d1bf,
       steps: 0xcfc8b8, shift, grid: { y0: 8.0, y1: 17.6, w: 12.5 * k, tiers: 2 } });
+  }
+  // the granite "HARVARD LAW SCHOOL" stone in that plaza
+  if (F.hls_stone) {
+    const [x, z, nx, nz] = F.hls_stone, r = Math.atan2(nx, nz);
+    // the plaza between Wasserstein's south end and Pound Hall is laid with light pavers (photos)
+    const pv = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#cbbfae'; g.fillRect(0, 0, w, h);
+      for (let y = 0, row = 0; y < h; y += 16, row++) for (let x = (row % 2) * 16 - 32; x < w; x += 32) {
+        const v = Math.random() * 30 - 15; g.fillStyle = `rgb(${203 + v},${191 + v},${174 + v})`; g.fillRect(x + 1, y + 1, 30, 14);
+      }
+    });
+    pv.repeat.set(9, 3);
+    const paving = new THREE.Mesh(new THREE.PlaneGeometry(36, 12.5), new THREE.MeshStandardMaterial({ map: pv, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    paving.rotation.set(-Math.PI / 2, 0, -r + Math.PI); paving.position.set(x + nz * -6, .05, z - nx * -6); paving.receiveShadow = true; scene.add(paving);
+    box(4.4, .95, .75, MAT.granite, x, .475, z, scene, r); addOBB(x, z, Math.atan2(-nx, nz), 4.4, .75, .95);
+    for (const sgn of [1, -1]) inscription('HARVARD LAW SCHOOL', 3.9, .5, x + nx * sgn * .38, .5, z + nz * sgn * .38, nx * sgn, nz * sgn, { bg: '#a9aaa6', ink: '#3d3f3f' });
+  }
+  // Caspersen Student Center's courtyard front: glazed ground floor, lettered band, blue glazed-brick panel, ribbon windows (photo)
+  if (F.caspersen) {
+    const [ax, az, bx, bz, nx, nz] = F.caspersen, L = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2 + nx * .15, mz = (az + bz) / 2 + nz * .15;
+    const ux = (bx - ax) / L, uz = (bz - az) / L, r = Math.atan2(nx, nz);
+    const plane = (w, h, x, y, z, draw) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(512, Math.max(32, Math.round(512 * h / w)), draw), roughness: .6 }));
+      m.position.set(x, y, z); m.rotation.y = r; scene.add(m);
+    };
+    plane(L, 3.6, mx, 2.1, mz, (g, w, h) => { glassFill(g, 0, 0, w, h, '#33414a'); g.fillStyle = '#5c6266'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 4, h); g.fillStyle = 'rgba(255,220,160,.25)'; g.fillRect(0, h * .5, w, h * .5); });
+    inscription('CASPERSEN STUDENT CENTER', L * .7, .8, mx + ux * L * .12, 4.3, mz + uz * L * .12, nx, nz, { bg: '#cfc8b8', ink: '#4a463e' });
+    plane(L * .6, 3, mx + ux * L * .18, 6.3, mz + uz * L * .18, (g, w, h) => { brickBond(g, w, h, '#3d63a8', '#2e4c85', 10, 26); });
+    plane(L, 1.6, mx, 8.7, mz, (g, w, h) => { g.fillStyle = '#d9d2c1'; g.fillRect(0, 0, w, h); glassFill(g, 0, h * .15, w, h * .7, '#34424b'); g.fillStyle = '#6a6f70'; for (let x = 0; x < w; x += 48) g.fillRect(x, h * .15, 4, h * .7); });
+    box(L * .45, .35, 2.4, MAT.white, mx + ux * -L * .22 + nx * 1.2, 3.95, mz + uz * -L * .22 + nz * 1.2, scene, r); // entrance canopy
   }
   buildSigns(data.signs || []);
 

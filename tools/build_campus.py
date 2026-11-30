@@ -89,7 +89,7 @@ def num(v):
 STYLE_BY_NAME = {
     "University Hall": "granite", "Langdell Hall": "limestone",
     "Wasserstein Hall": "limestone2", "Caspersen Student Center": "limestone2", "Clinical Wing": "limestone2", "Hauser Hall": "hauser",
-    "Griswold Hall": "griswold", "Areeda Hall": "brick", "Lewis International Law Center": "brick", "Hemenway Gym": "brick",
+    "Griswold Hall": "griswold", "Hastings Building": "darkbrick", "Areeda Hall": "brick", "Lewis International Law Center": "brick", "Hemenway Gym": "brick",
     "Austin Hall": "austin", "Wadsworth House": "clap",
     "Pound Hall": "poundbrick", "Gund Hall": "concrete", "Carpenter Center": "concrete",
     "Harvard Science Center": "modern", "Smith Campus Center": "concrete", "William James Hall": "modern",
@@ -108,6 +108,7 @@ STYLE_BY_NAME = {
 HEIGHT_BY_NAME = {  # metres to top of walls, where OSM has none or it is clearly off
     # (from photos) Wasserstein is five storeys plus a glass penthouse, taller than OSM's 4 levels
     "Wasserstein Hall": 21, "Caspersen Student Center": 17, "Clinical Wing": 17,
+    "Hemenway Gym": 11, "Hastings Building": 15,
     "Widener Library": 24, "Memorial Church": 14, "Memorial Hall": 17, "Harvard Science Center": 22,
     "Langdell Hall": 21, "Austin Hall": 13, "Sever Hall": 13, "University Hall": 13, "Massachusetts Hall": 11,
     "Holden Chapel": 9, "Weld Boathouse": 8, "Lowell House": 15, "Dunster House": 15, "Eliot House": 16,
@@ -119,7 +120,7 @@ ROOF_BY_NAME = {"Memorial Church": ("gabled", 7), "Memorial Hall": ("gabled", 11
                 "Austin Hall": ("hipped", 9), "Massachusetts Hall": ("gabled", 5), "Holden Chapel": ("gabled", 4),
                 "Weld Boathouse": ("hipped", 4), "Langdell Hall": ("flat", 0),
                 "Weld Hall": ("hipped", 5), "Grays Hall": ("hipped", 5), "Harvard Hall": ("gabled", 6), "Gannett House": ("gabled", 3.5),
-                "Holworthy Hall": ("gabled", 5), "Hollis Hall": ("gabled", 5), "Stoughton Hall": ("gabled", 5)}
+                "Holworthy Hall": ("gabled", 5), "Hemenway Gym": ("gabled", 7), "Hastings Building": ("hipped", 7), "Hollis Hall": ("gabled", 5), "Stoughton Hall": ("gabled", 5)}
 COLOR_BY_NAME = {"Gannett House": "#f6f3ea", "Wadsworth House": "#e9c96b"}
 ROOF_MAP = {"gabled": "gabled", "gambrel": "gabled", "quadruple_saltbox": "gabled", "half-hipped": "hipped", "saltbox": "gabled",
             "hipped": "hipped", "pyramidal": "hipped", "mansard": "hipped", "round": "hipped", "dome": "hipped",
@@ -466,10 +467,22 @@ parts = [bpolys[n] for n in ("Wasserstein Hall", "Caspersen Student Center", "Cl
 if parts:
     U = unary_union([p.buffer(0.3) for p in parts]).buffer(-0.3)
     U = max(explode(U), key=lambda q: q.area)
-    es = [e for e in outward_edges(orient(U, 1.0)) if e[6] < -0.8 and e[4] > 10]
+    E = lambda e: [r1(e[0]), r1(e[1]), r1(e[2]), r1(e[3]), round(e[5], 3), round(e[6], 3)]
+    outer = list(outward_edges(orient(U, 1.0)))
+    es = [e for e in outer if e[6] < -0.8 and e[4] > 10]
+    if es: features["wcc_arches"] = E(min(es, key=lambda e: (e[1] + e[3]) / 2))
+    # ...and an identical pavilion at the south end on Mass Ave, facing the plaza shared with Pound Hall (photos)
+    es = [e for e in outer if e[6] > 0.8 and e[4] > 10]
     if es:
-        e = min(es, key=lambda e: (e[1] + e[3]) / 2)
-        features["wcc_arches"] = [r1(e[0]), r1(e[1]), r1(e[2]), r1(e[3]), round(e[5], 3), round(e[6], 3)]
+        e = min(es, key=lambda e: (e[0] + e[2]) / 2)
+        features["wcc_arches_south"] = E(e)
+        if "Pound Hall" in bpolys:  # the granite "HARVARD LAW SCHOOL" stone sits in the middle of that plaza
+            pz = bpolys["Pound Hall"].bounds[1]; mx, mz = (e[0] + e[2]) / 2, (e[1] + e[3]) / 2
+            features["hls_stone"] = [r1(mx + 4), r1((mz + pz) / 2), round(e[5], 3), round(e[6], 3)]
+    # Caspersen Student Center (the old Harkness Commons) shows its lettered, blue-tiled front to the courtyard it shares with Pound and Hauser
+    if "Caspersen Student Center" in bpolys:
+        es = [e for e in outward_edges(orient(bpolys["Caspersen Student Center"], 1.0)) if e[6] > 0.7 and e[4] > 12]
+        if es: features["caspersen"] = E(max(es, key=lambda e: (e[0] + e[2]) / 2))
 # Wasserstein's glass penthouse band, set back from the limestone walls
 if "Wasserstein Hall" in bpolys:
     ph = bpolys["Wasserstein Hall"].buffer(-7, join_style=2)
@@ -478,8 +491,28 @@ if "Wasserstein Hall" in bpolys:
             b = poly_json(orient(q.simplify(0.3), 1.0)); b.update({"y": 25, "m": 21, "s": "glass"}); buildings.append(b)
 if "Harvard Hall" in bpolys:
     c = bpolys["Harvard Hall"].centroid; features["cupolas"] = [[r1(c.x), r1(c.y), 12 + 6 * 0.75]]
+if "Hemenway Gym" in bpolys:
+    ob, _ = obb(bpolys["Hemenway Gym"]); cx, cz, L, Wd, a = ob; ux, uz = math.cos(a), math.sin(a)
+    if uz < 0: ux, uz = -ux, -uz
+    features.setdefault("cupolas", []).append([r1(cx + ux * (L / 2 - 5)), r1(cz + uz * (L / 2 - 5)), 11 + 7 * 0.8])
 jg = node_pos("Johnston Gate")
 if jg: features["johnston"] = [r1(jg[0]), r1(jg[1])]
+
+from shapely import affinity
+for i, b in enumerate(list(buildings)):
+    if b.get("n") != "Austin Hall" or "o" not in b: continue
+    poly = Polygon([(b["p"][k], b["p"][k + 1]) for k in range(0, len(b["p"]), 2)])
+    cx, cz, L, Wd, a = b["o"]
+    strip = affinity.rotate(box(cx - 20, cz - 60, cx + 20, cz + 60), a, origin=(cx, cz), use_radians=True)
+    main = max(explode(poly.intersection(strip)), key=lambda q: q.area)
+    mb = poly_json(orient(main, 1.0)); mob, _ = obb(main)
+    mb.update({k: v for k, v in b.items() if k not in ("p", "h", "o")}); mb["o"] = mob
+    buildings[i] = mb
+    for w in explode(poly.difference(strip.buffer(0.05))):
+        if w.area < 40: continue
+        wb = poly_json(orient(w, 1.0)); wob, _ = obb(w)
+        wb.update({"y": 8.5, "s": "austinwing", "r": "h", "rh": r1(min(5, wob[3] * .38)), "o": wob}); buildings.append(wb)
+    break
 
 out = {
     "attribution": "© OpenStreetMap contributors (ODbL)",
