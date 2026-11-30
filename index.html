@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Harvard Simulator</title>
+<meta name="description" content="Walk, bike and speedrun a stylised Harvard campus in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Start screen -->
+<div id="start" class="overlay">
+  <div class="card">
+    <div class="crest">VE<br>RI<br>TAS</div>
+    <h1>Harvard Simulator</h1>
+    <p class="sub">A walkable, stylised Harvard at roughly real-world scale. Rub John Harvard's foot, climb the Widener steps, bike down to the Charles.</p>
+    <label class="field">Your name
+      <input id="nameInput" maxlength="18" placeholder="e.g. Elle Woods" autocomplete="off">
+    </label>
+    <div class="field">Sweater
+      <div id="swatches" class="swatches"></div>
+    </div>
+    <div class="modes">
+      <button id="playFree" class="btn primary">Enter the Yard</button>
+      <button id="playDash" class="btn">Yard Dash speedrun</button>
+    </div>
+    <p id="bestLine" class="best"></p>
+    <div class="controls">
+      <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
+      <span><kbd>B</kbd> bike</span><span><kbd>E</kbd> interact</span><span><kbd>M</kbd> map / travel</span>
+      <span><kbd>Drag</kbd> camera</span><span><kbd>Scroll</kbd> zoom</span>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="zone">Harvard Yard</div>
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="dash" class="hidden">
+    <div id="dashTime">0:00.00</div>
+    <div id="dashNext">Next: —</div>
+    <div id="dashArrow">▲</div>
+  </div>
+  <div id="card" class="hidden"><b id="cardTitle"></b><span id="cardText"></span></div>
+  <div id="toast"></div>
+  <div id="hint">WASD move · Shift run · Space jump · B bike · E interact · M map · Esc menu</div>
+  <div id="speed"></div>
+  <div id="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <div class="tbtns">
+      <button data-k="KeyE">E</button>
+      <button data-k="KeyB">🚲</button>
+      <button data-k="Space">⤒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Big map / fast travel -->
+<div id="bigmap" class="overlay hidden">
+  <div class="card wide">
+    <div class="maphead"><h2>Campus map</h2><button id="closeMap" class="btn small">Close (M)</button></div>
+    <div class="mapwrap"><canvas id="bigCanvas" width="650" height="1140"></canvas></div>
+    <p class="sub">Click a landmark to travel there.</p>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="modes">
+      <button id="resume" class="btn primary">Resume</button>
+      <button id="toDash" class="btn">Start Yard Dash</button>
+      <button id="toFree" class="btn">Free roam</button>
+      <button id="toMenu" class="btn">Change name / sweater</button>
+    </div>
+  </div>
+</div>
+
+<!-- Finish -->
+<div id="finish" class="overlay hidden">
+  <div class="card">
+    <h2>Yard Dash complete</h2>
+    <p id="finishTime" class="big"></p>
+    <p id="finishBest" class="sub"></p>
+    <div class="modes">
+      <button id="again" class="btn primary">Run it back</button>
+      <button id="finishFree" class="btn">Free roam</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
