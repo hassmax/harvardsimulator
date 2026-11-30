@@ -1,0 +1,369 @@
+"""Turn data/osm_raw.json (from fetch_osm.py) into data/campus.json for the game.
+
+Projects lat/lon to local metres (x = east, z = south) around the John Harvard
+statue, clips to the play area, classifies buildings into visual styles and
+estimates heights / roof shapes from OSM tags.
+
+Usage:  pip install shapely && python3 tools/build_campus.py
+Data © OpenStreetMap contributors, ODbL 1.0.
+"""
+import json, math, random, pathlib
+from shapely.geometry import Polygon, LineString, MultiPolygon, Point, box
+from shapely.ops import polygonize, unary_union, linemerge
+from shapely.geometry.polygon import orient
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+raw = json.loads((ROOT / "data" / "osm_raw.json").read_text())
+NODES, WAYS, RELS = raw["nodes"], raw["ways"], raw["relations"]
+S, W, N, E = raw["bbox"]
+
+LAT0, LON0 = 42.3744636, -71.1171982  # John Harvard statue
+KX = 111320 * math.cos(math.radians(LAT0))
+KZ = 110540
+def proj(lat, lon): return ((lon - LON0) * KX, -(lat - LAT0) * KZ)
+CLIP = box(*proj(S, W)[:1], proj(N, W)[1], proj(S, E)[0], proj(S, W)[1]) if False else None
+x0, z1 = proj(S, W); x1, z0 = proj(N, E)
+CLIP = box(x0, z0, x1, z1)
+random.seed(1636)
+
+def way_coords(wid):
+    w = WAYS.get(str(wid))
+    if not w: return None
+    pts = []
+    for nid in w["nodes"]:
+        n = NODES.get(str(nid))
+        if n is None: return None
+        pts.append(proj(n["lat"], n["lon"]))
+    return pts
+
+def r1(v): return round(v, 1)
+def flat(coords): return [r1(c) for p in coords for c in p]
+
+def polys_of_way(wid):
+    pts = way_coords(wid)
+    if not pts or len(pts) < 4 or pts[0] != pts[-1]: return []
+    p = Polygon(pts)
+    if not p.is_valid: p = p.buffer(0)
+    return [p]
+
+def polys_of_rel(rel):
+    outers, inners = [], []
+    for m in rel["members"]:
+        if m["type"] != "way": continue
+        pts = way_coords(m["ref"])
+        if not pts or len(pts) < 2: continue
+        (inners if m["role"] == "inner" else outers).append(LineString(pts))
+    out = list(polygonize(unary_union(outers))) if outers else []
+    inn = list(polygonize(unary_union(inners))) if inners else []
+    if not out: return []
+    shape = unary_union(out)
+    if inn: shape = shape.difference(unary_union(inn))
+    return [shape]
+
+def explode(geom):
+    if geom.is_empty: return []
+    if isinstance(geom, Polygon): return [geom]
+    if isinstance(geom, MultiPolygon): return list(geom.geoms)
+    return [g for g in getattr(geom, "geoms", []) if isinstance(g, Polygon)]
+
+def clip_polys(polys, simplify=0.15):
+    res = []
+    for p in polys:
+        for q in explode(p.intersection(CLIP)):
+            q = q.simplify(simplify, preserve_topology=True)
+            if q.area < 2: continue
+            res.append(orient(q, 1.0))
+    return res
+
+def poly_json(p):
+    o = {"p": flat(list(p.exterior.coords)[:-1])}
+    holes = [flat(list(r.coords)[:-1]) for r in p.interiors if Polygon(r).area > 1]
+    if holes: o["h"] = holes
+    return o
+
+def num(v):
+    try: return float(str(v).split(";")[0].replace("m", "").strip())
+    except Exception: return None
+
+# ---------------------------------------------------------------- buildings
+STYLE_BY_NAME = {
+    "University Hall": "granite", "Langdell Hall": "limestone", "Austin Hall": "brownstone",
+    "Wasserstein Hall": "glass", "Caspersen Student Center": "glass", "Hauser Hall": "brick",
+    "Pound Hall": "concrete", "Gund Hall": "concrete", "Carpenter Center": "concrete",
+    "Harvard Science Center": "modern", "Smith Campus Center": "concrete", "William James Hall": "modern",
+    "Laboratory for Integrated Science and Engineering": "glass", "Tata Hall": "glass",
+    "Memorial Church": "brick", "Memorial Hall": "darkbrick", "Memorial Hall Tower": "darkbrick", "Annenberg Hall": "darkbrick",
+    "Sever Hall": "darkbrick", "Widener Library": "brick", "Weld Boathouse": "stucco", "Newell Boat House": "brick",
+    "Harvard Art Museums": "brick", "Lamont Library": "brick", "Houghton Library": "brick",
+    "Busch Hall": "stucco", "Adolphus Busch Hall": "stucco", "Cambridge Public Library": "brownstone",
+    "Littauer Center": "limestone", "Baker Library | Bloomberg Center": "brick", "Harvard Lampoon Building": "stucco",
+    "Christ Church": "granite", "The First Parish in Cambridge": "clap", "Loeb Drama Center": "concrete",
+    "Peabody Terrace": "concrete", "Mather House Tower": "concrete", "Leverett F Tower": "concrete", "Leverett G Tower": "concrete",
+    "Cambridge KiOSK": "stucco", "Gannett House": "clap", "Wadsworth House": "clap", "Holden Chapel": "brick",
+    "Engineering Sciences Lab": "concrete", "Northwest Building": "glass", "Rock Center": "glass",
+    "Larsen Building": "brick", "Gutman Library": "concrete", "Harvard Coop": "brick",
+}
+HEIGHT_BY_NAME = {  # metres to top of walls, where OSM has none or it is clearly off
+    "Widener Library": 24, "Memorial Church": 14, "Memorial Hall": 17, "Harvard Science Center": 22,
+    "Langdell Hall": 21, "Austin Hall": 13, "Sever Hall": 13, "University Hall": 13, "Massachusetts Hall": 11,
+    "Holden Chapel": 9, "Weld Boathouse": 8, "Lowell House": 15, "Dunster House": 15, "Eliot House": 16,
+    "Mather House Tower": 64, "Leverett F Tower": 40, "Leverett G Tower": 40, "Peabody Terrace": 14,
+    "Cambridge KiOSK": 4, "Smith Campus Center": 36,
+}
+ROOF_TOWER = {"Memorial Hall Tower": ("hipped", 19)}
+ROOF_BY_NAME = {"Memorial Church": ("gabled", 7), "Memorial Hall": ("gabled", 11), "Sever Hall": ("hipped", 6),
+                "Austin Hall": ("hipped", 6), "Massachusetts Hall": ("gabled", 5), "Holden Chapel": ("gabled", 4),
+                "Weld Boathouse": ("hipped", 4), "Langdell Hall": ("flat", 0)}
+ROOF_MAP = {"gabled": "gabled", "gambrel": "gabled", "quadruple_saltbox": "gabled", "half-hipped": "hipped", "saltbox": "gabled",
+            "hipped": "hipped", "pyramidal": "hipped", "mansard": "hipped", "round": "hipped", "dome": "hipped",
+            "skillion": "flat", "flat": "flat", "many": "flat"}
+HOUSE_TYPES = {"detached", "house", "semidetached_house", "terrace", "residential", "bungalow"}
+INSTITUTION = {"university", "dormitory", "college", "school", "church", "public", "civic", "government", "chapel", "library", "hospital"}
+SHOP_STYLES = ["tan", "cream", "slate", "shopbrick", "brick", "cream", "tan"]
+CLAP_COLORS = ["#f2efe6", "#e9e4d6", "#c9d3d6", "#b8c4cc", "#9fb1bf", "#d9cfa8", "#e6d9b5", "#a7b49a", "#c7b9a6", "#8f9ba3", "#e2c9b0", "#b46b5a", "#7f8f7a", "#f4f1ea"]
+
+def obb(p):
+    r = p.minimum_rotated_rectangle
+    c = list(r.exterior.coords)[:4]
+    e1 = (c[1][0] - c[0][0], c[1][1] - c[0][1]); e2 = (c[2][0] - c[1][0], c[2][1] - c[1][1])
+    l1, l2 = math.hypot(*e1), math.hypot(*e2)
+    if l1 >= l2: L, Wd, ang = l1, l2, math.atan2(e1[1], e1[0])
+    else: L, Wd, ang = l2, l1, math.atan2(e2[1], e2[0])
+    cx, cz = r.centroid.x, r.centroid.y
+    return [r1(cx), r1(cz), r1(L), r1(Wd), round(ang, 4)], (p.area / max(r.area, 1e-6))
+
+buildings = []
+def add_building(polys, t, is_part=False):
+    name = t.get("name")
+    btype = t.get("building") or "yes"
+    for p in clip_polys(polys):
+        area = p.area
+        if area < 6: continue
+        levels = num(t.get("building:levels"))
+        height = num(t.get("height"))
+        min_h = num(t.get("min_height")) or 0
+        roof_tag = t.get("roof:shape")
+        roof = ROOF_MAP.get(roof_tag, None)
+        # style
+        style = STYLE_BY_NAME.get(name)
+        if not style:
+            if btype in ("garage", "garages", "parking", "carport", "shed"): style = "garage"
+            elif btype in HOUSE_TYPES or (btype in ("yes", "apartments") and area < 330): style = "clap"
+            elif btype in ("retail", "commercial", "shop", "supermarket", "hotel"): style = random.choice(SHOP_STYLES)
+            elif btype in INSTITUTION or t.get("operator", "").startswith("Harvard") or btype == "apartments": style = random.choice(["brick", "brick", "brick", "darkbrick"]) if btype != "school" else "brick"
+            elif btype == "office": style = random.choice(["brick", "limestone", "modern", "tan"])
+            else: style = random.choice(["brick", "brick", "tan", "cream", "darkbrick", "limestone"])
+        # walls height
+        if name in HEIGHT_BY_NAME: wall = HEIGHT_BY_NAME[name]
+        elif height:
+            wall = height
+        elif levels: wall = levels * 3.2 + (0.6 if style != "clap" else 0.3)
+        elif style == "clap": wall = 6.2 if area > 70 else 3.2
+        elif style == "garage": wall = 3.2
+        elif btype in ("university", "dormitory", "college"): wall = 14
+        elif btype in ("church",): wall = 12
+        elif btype in ("retail", "commercial"): wall = 8
+        elif btype == "apartments": wall = 11
+        else: wall = 3.2 if area < 60 else (8 if area < 600 else 12)
+        # roof
+        if name in ROOF_BY_NAME: roof, rh = ROOF_BY_NAME[name]
+        elif name in ROOF_TOWER: roof, rh = ROOF_TOWER[name]
+        else:
+            if roof is None: roof = "gabled" if style == "clap" and area > 40 else "flat"
+            rh = num(t.get("roof:height"))
+        ob, rect = obb(p)
+        if roof != "flat":
+            if rect < 0.72:
+                roof = "hipped" if area < 400 else "flat"
+            if rh is None: rh = min(ob[3] * (0.42 if roof == "gabled" else 0.35), 6.5)
+            if height and not name in HEIGHT_BY_NAME: wall = max(3, height - rh)
+        else: rh = 0
+        b = poly_json(p)
+        b.update({"y": r1(wall), "s": style})
+        if min_h: b["m"] = r1(min_h)
+        if roof != "flat": b.update({"r": roof[0], "rh": r1(rh), "o": ob})
+        if style == "clap": b["c"] = random.choice(CLAP_COLORS)
+        col = t.get("building:colour")
+        if col: b["c"] = col
+        if name: b["n"] = name
+        buildings.append(b)
+
+for wid, w in WAYS.items():
+    t = w["tags"]
+    if "building" in t and t.get("building") not in ("no", "roof", "construction"):
+        if t.get("layer", "0").startswith("-") or t.get("location") == "underground": continue
+        add_building(polys_of_way(wid), t)
+    elif "building:part" in t and (t.get("height") or t.get("building:levels")):
+        add_building(polys_of_way(wid), t, True)
+for rid, r in RELS.items():
+    t = r["tags"]
+    if t.get("type") == "multipolygon" and "building" in t:
+        add_building(polys_of_rel(r), t)
+
+# ---------------------------------------------------------------- areas
+areas = []
+def area_kind(t):
+    if t.get("natural") == "water" or t.get("water"): return "water"
+    if t.get("leisure") == "pitch": return "pitch"
+    if t.get("leisure") in ("park", "garden", "common", "playground") or t.get("landuse") in ("grass", "recreation_ground", "religious"): return "grass"
+    if t.get("landuse") == "cemetery": return "cemetery"
+    if t.get("amenity") == "parking" and t.get("parking") not in ("underground", "multi-storey"): return "parking"
+    if t.get("amenity") == "fountain": return "fountain"
+    if t.get("highway") == "pedestrian" and t.get("area") == "yes": return "plaza"
+    if t.get("area:highway") or t.get("place") == "square": return "plaza"
+    return None
+for wid, w in WAYS.items():
+    k = area_kind(w["tags"])
+    if k:
+        for p in clip_polys(polys_of_way(wid), 0.3):
+            a = poly_json(p); a["t"] = k; areas.append(a)
+for rid, r in RELS.items():
+    if r["tags"].get("type") != "multipolygon": continue
+    k = area_kind(r["tags"])
+    if k:
+        for p in clip_polys(polys_of_rel(r), 0.4):
+            a = poly_json(p); a["t"] = k; areas.append(a)
+ORDER = {"grass": 0, "cemetery": 0, "pitch": 1, "parking": 1, "plaza": 2, "water": 3, "fountain": 4}
+areas.sort(key=lambda a: ORDER[a["t"]])
+
+# ---------------------------------------------------------------- roads & barriers
+WIDTH = {"motorway": 13, "trunk": 12, "primary": 12, "secondary": 10, "tertiary": 9, "residential": 7.5, "unclassified": 7,
+         "living_street": 6, "service": 4.5, "busway": 6.5, "pedestrian": 5, "footway": 2.4, "cycleway": 2.2, "path": 2,
+         "steps": 2.6, "track": 3}
+roads = []
+for wid, w in WAYS.items():
+    t = w["tags"]; h = t.get("highway")
+    if not h: continue
+    base = h.replace("_link", "")
+    if base not in WIDTH or t.get("area") == "yes": continue
+    if t.get("tunnel") in ("yes", "building_passage", "culvert") or t.get("indoor") == "yes" or t.get("layer", "0").startswith("-"): continue
+    if t.get("footway") == "crossing" and False: continue
+    pts = way_coords(wid)
+    if not pts or len(pts) < 2: continue
+    ls = LineString(pts).intersection(CLIP)
+    parts = [ls] if isinstance(ls, LineString) else [g for g in getattr(ls, "geoms", []) if isinstance(g, LineString)]
+    wdt = num(t.get("width")) if base not in ("footway", "path", "cycleway", "steps") else None
+    for g in parts:
+        if g.length < 0.5: continue
+        g = g.simplify(0.1)
+        r = {"t": base, "w": r1(min(wdt, 16) if wdt else WIDTH[base] * (0.75 if h.endswith("_link") else 1)), "p": flat(list(g.coords))}
+        if t.get("bridge") in ("yes", "viaduct"): r["b"] = 1
+        if t.get("name") and base not in ("footway", "path", "steps"): r["n"] = t["name"]
+        if t.get("footway") == "sidewalk": r["sw"] = 1
+        roads.append(r)
+ROAD_ORDER = {"footway": 2, "path": 2, "cycleway": 2, "steps": 3, "pedestrian": 1}
+roads.sort(key=lambda r: ROAD_ORDER.get(r["t"], 0))
+
+barriers = []
+hw_nodes = set()
+for w in WAYS.values():
+    if w["tags"].get("highway"): hw_nodes.update(w["nodes"])
+for wid, w in WAYS.items():
+    t = w["tags"]; b = t.get("barrier")
+    if b not in ("fence", "wall", "hedge"): continue
+    pts = way_coords(wid)
+    if not pts: continue
+    # gaps (in metres along the line) at gates and wherever a path or road crosses the barrier
+    gaps, acc = [], 0.0
+    for i, nid in enumerate(w["nodes"]):
+        if i: acc += math.dist(pts[i - 1], pts[i])
+        nt = NODES.get(str(nid), {}).get("tags", {})
+        if nt.get("barrier") in ("gate", "entrance", "lift_gate", "swing_gate", "bollard", "kissing_gate") or nid in hw_nodes:
+            half = 4.5 if nt.get("name") == "Johnston Gate" else 1.8
+            gaps.append((acc - half, acc + half))
+    line = LineString(pts)
+    pieces, cur = [], 0.0
+    from shapely.ops import substring
+    for g0, g1 in sorted(gaps) + [(line.length, line.length)]:
+        if g0 > cur + 0.5: pieces.append(substring(line, cur, g0))
+        cur = max(cur, g1)
+    for piece in pieces:
+        ls = piece.intersection(CLIP)
+        parts = [ls] if isinstance(ls, LineString) else [g for g in getattr(ls, "geoms", []) if isinstance(g, LineString)]
+        for g in parts:
+            if g.length < 1: continue
+            barriers.append({"t": b, "p": flat(list(g.simplify(0.1).coords))})
+
+# ---------------------------------------------------------------- trees
+trees = []
+for nid, n in NODES.items():
+    if n["tags"].get("natural") == "tree":
+        x, z = proj(n["lat"], n["lon"])
+        if CLIP.contains(Point(x, z)): trees += [r1(x), r1(z)]
+
+# ---------------------------------------------------------------- landmarks (positions only; blurbs live in main.js)
+bpolys = {}
+for b in buildings:
+    if "n" in b:
+        pts = b["p"]; poly = Polygon([(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)])
+        if b["n"] not in bpolys or poly.area > bpolys[b["n"]].area: bpolys[b["n"]] = poly
+def node_pos(name):
+    for n in NODES.values():
+        if n["tags"].get("name") == name: return proj(n["lat"], n["lon"])
+def way_center(name, key=None):
+    for w in WAYS.values():
+        if w["tags"].get("name") == name and (key is None or key in w["tags"]):
+            pts = [p for p in (way_coords_of(w)) if p]
+            if pts: return Polygon(pts).representative_point().coords[0] if len(pts) > 3 else pts[0]
+def way_coords_of(w):
+    return [proj(NODES[str(n)]["lat"], NODES[str(n)]["lon"]) for n in w["nodes"] if str(n) in NODES]
+
+landmarks = {}
+for name, p in bpolys.items():
+    c = p.representative_point(); landmarks[name] = [r1(c.x), r1(c.y), r1(math.sqrt(p.area) / 2)]
+for nm in ["John Harvard Statue", "Johnston Gate", "Harvard Square", "Statue of Charles Sumner", "Longfellow"]:
+    p = node_pos(nm)
+    if p: landmarks[nm] = [r1(p[0]), r1(p[1]), 6]
+tc = way_center("Tanner Fountain")
+if tc: landmarks["Tanner Fountain"] = [r1(tc[0]), r1(tc[1]), 14]
+# 9 Bowdoin St: Nominatim's address point (42.3825130, -71.1206430); snap to the nearest building
+bx, bz = proj(42.3825130, -71.1206430)
+best, bd = None, 1e9
+for b in buildings:
+    pts = b["p"]; poly = Polygon([(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)])
+    d = poly.distance(Point(bx, bz))
+    if d < bd and poly.area < 900: bd, best = d, (b, poly)
+if best and bd < 20:
+    b, poly = best; c = poly.representative_point()
+    b["n"] = "9 Bowdoin Street"; b["home"] = 1
+    landmarks["9 Bowdoin Street"] = [r1(c.x), r1(c.y), 10]
+else:
+    landmarks["9 Bowdoin Street"] = [r1(bx), r1(bz), 10]
+print("9 Bowdoin snapped", round(bd, 1), "m")
+
+# ---------------------------------------------------------------- hand-placed ornaments derived from footprints
+features = {}
+def outward_edges(poly):
+    c = list(poly.exterior.coords)
+    for i in range(len(c) - 1):
+        (ax, az), (bx_, bz_) = c[i], c[i + 1]
+        dx, dz = bx_ - ax, bz_ - az; L = math.hypot(dx, dz)
+        if L < 1e-6: continue
+        yield (ax, az, bx_, bz_, L, dz / L, -dx / L)  # outward normal for CCW ring
+if "Memorial Church" in bpolys:
+    p = orient(bpolys["Memorial Church"], 1.0)
+    ob, _ = obb(p); cx, cz, L, Wd, a = ob
+    # The portico and steeple sit in the middle of the long south facade, facing Tercentenary Theatre.
+    vx, vz = -math.sin(a), math.cos(a)
+    if vz < 0: vx, vz = -vx, -vz
+    features["steeple"] = [r1(cx + vx * (Wd / 2 - 5)), r1(cz + vz * (Wd / 2 - 5)), round(vx, 3), round(vz, 3), r1(Wd / 2)]
+if "Widener Library" in bpolys:
+    p = orient(bpolys["Widener Library"], 1.0)
+    e = max((e for e in outward_edges(p) if e[6] < -0.9), key=lambda e: e[4])   # longest north-facing wall
+    features["widener"] = [r1(e[0]), r1(e[1]), r1(e[2]), r1(e[3]), round(e[5], 3), round(e[6], 3)]
+for house, shift in (("Lowell House", 0.0), ("Dunster House", 0.35), ("Eliot House", 0.0)):
+    if house in bpolys:
+        p = bpolys[house]; c = p.centroid; minx, minz, maxx, maxz = p.bounds
+        features.setdefault("towers", []).append([house, r1(c.x), r1(c.y + (maxz - c.y) * shift)])
+jg = node_pos("Johnston Gate")
+if jg: features["johnston"] = [r1(jg[0]), r1(jg[1])]
+
+out = {
+    "attribution": "© OpenStreetMap contributors (ODbL)",
+    "origin": [LAT0, LON0],
+    "bounds": [r1(x0), r1(z0), r1(x1), r1(z1)],
+    "buildings": buildings, "areas": areas, "roads": roads, "barriers": barriers, "trees": trees, "landmarks": landmarks, "features": features,
+}
+(ROOT / "data" / "campus.json").write_text(json.dumps(out, separators=(",", ":")))
+print("buildings", len(buildings), "areas", len(areas), "roads", len(roads), "barriers", len(barriers), "trees", len(trees) // 2)
+print("bounds", out["bounds"], "size kB", len(json.dumps(out)) // 1024)

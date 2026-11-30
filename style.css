@@ -27,7 +27,7 @@ h2{margin:0 0 12px;color:var(--crimson)}
   font:700 15px system-ui,sans-serif;cursor:pointer}
 .btn.primary{background:var(--crimson);color:#fff}
 .btn:hover{filter:brightness(1.05)}
-.btn.small{flex:0;min-width:0;padding:6px 12px;font-size:13px}
+.btn.small{flex:0 0 auto;min-width:0;padding:6px 12px;font-size:13px;white-space:nowrap}
 .best{font:13px system-ui,sans-serif;color:var(--muted);margin:4px 0 12px;min-height:1em}
 .big{font:700 44px system-ui,sans-serif;margin:0 0 4px;color:var(--ink)}
 .controls{display:flex;flex-wrap:wrap;gap:6px 14px;font:12px system-ui,sans-serif;color:var(--muted);border-top:1px solid #e8e1d8;padding-top:12px}
@@ -69,3 +69,9 @@ kbd{font:600 11px ui-monospace,monospace;background:#efe9e1;border:1px solid #d8
 .maphead{display:flex;justify-content:space-between;align-items:center}
 .mapwrap{max-height:62vh;overflow:auto;border-radius:10px;border:1px solid #ddd}
 #bigCanvas{display:block;width:100%;cursor:pointer}
+
+.btn:disabled{opacity:.6;cursor:wait}
+.runs .btn{min-width:130px;font-size:13px;padding:10px 12px}
+#street{position:absolute;left:16px;top:42px;color:#fff;font:600 13px system-ui,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#osm{position:absolute;right:16px;bottom:34px;color:#fff;font:11px system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:auto;text-decoration:none;opacity:.85}
+@media (pointer:coarse){#osm{bottom:120px}#street{top:36px}}

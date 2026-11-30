@@ -15,7 +15,7 @@
   <div class="card">
     <div class="crest">VE<br>RI<br>TAS</div>
     <h1>Harvard Simulator</h1>
-    <p class="sub">A walkable, stylised Harvard at roughly real-world scale. Rub John Harvard's foot, climb the Widener steps, bike down to the Charles.</p>
+    <p class="sub">Harvard and its neighbourhood at real-world scale, built from OpenStreetMap: the Yard, the Law School, Harvard Square, the river Houses and the Charles, and Avon Hill up to 9 Bowdoin Street.</p>
     <label class="field">Your name
       <input id="nameInput" maxlength="18" placeholder="e.g. Elle Woods" autocomplete="off">
     </label>
@@ -23,9 +23,10 @@
       <div id="swatches" class="swatches"></div>
     </div>
     <div class="modes">
-      <button id="playFree" class="btn primary">Enter the Yard</button>
-      <button id="playDash" class="btn">Yard Dash speedrun</button>
+      <button id="playFree" class="btn primary" disabled>Loading map…</button>
     </div>
+    <div class="field">Speedruns</div>
+    <div id="runs" class="modes runs"></div>
     <p id="bestLine" class="best"></p>
     <div class="controls">
       <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
@@ -48,6 +49,8 @@
   <div id="toast"></div>
   <div id="hint">WASD move · Shift run · Space jump · B bike · E interact · M map · Esc menu</div>
   <div id="speed"></div>
+  <div id="street"></div>
+  <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   <div id="touch">
     <div id="stick"><div id="knob"></div></div>
     <div class="tbtns">
@@ -62,7 +65,7 @@
 <div id="bigmap" class="overlay hidden">
   <div class="card wide">
     <div class="maphead"><h2>Campus map</h2><button id="closeMap" class="btn small">Close (M)</button></div>
-    <div class="mapwrap"><canvas id="bigCanvas" width="650" height="1140"></canvas></div>
+    <div class="mapwrap"><canvas id="bigCanvas"></canvas></div>
     <p class="sub">Click a landmark to travel there.</p>
   </div>
 </div>
@@ -73,7 +76,6 @@
     <h2>Paused</h2>
     <div class="modes">
       <button id="resume" class="btn primary">Resume</button>
-      <button id="toDash" class="btn">Start Yard Dash</button>
       <button id="toFree" class="btn">Free roam</button>
       <button id="toMenu" class="btn">Change name / sweater</button>
     </div>
@@ -83,7 +85,7 @@
 <!-- Finish -->
 <div id="finish" class="overlay hidden">
   <div class="card">
-    <h2>Yard Dash complete</h2>
+    <h2 id="finishTitle">Run complete</h2>
     <p id="finishTime" class="big"></p>
     <p id="finishBest" class="sub"></p>
     <div class="modes">
