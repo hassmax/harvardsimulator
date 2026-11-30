@@ -1482,18 +1482,30 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 
 
 /* ---------------- multiplayer + chat ----------------
-   Everyone who opens the page joins the same room. Browsers connect to each other directly
-   (WebRTC, via Trystero); public Nostr relays are only used so peers can find each other.
-   There is no server, so there is no persistence or moderation: chat is ephemeral. */
-const TRYSTERO_URL = 'https://cdn.jsdelivr.net/npm/trystero@0.25.4/+esm';
-const NET = { room: null, act: {}, ok: false, lastSent: 0, lastBeat: 0, sent: '' };
+   Everyone who opens the page shares one campus. Positions and chat are relayed through free
+   public MQTT brokers over secure WebSockets (port 443-style wss, no peer-to-peer connections, so
+   home/school/phone networks don't get in the way). The game connects to several brokers at once
+   and publishes to all of them, so two players always share at least one; duplicates are dropped.
+   There's no server of our own: chat isn't stored or moderated. */
+const MQTT_URL = 'https://unpkg.com/mqtt@5.15.2/dist/mqtt.esm.js';
+const BROKERS = new URLSearchParams(location.search).get('mqtt')?.split(',') || [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt',
+  'wss://public:public@public.cloud.shiftr.io',
+];
+const TOPIC = 'harvard-simulator/hassmax/v1';
+const MY_ID = (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 20);
+const NET = { clients: [], ok: false, gaveUp: false, lastSent: 0, lastBeat: 0, sent: '', seq: 0, seen: new Set(), helloed: new Set(), lastQ: new Map(), lastChat: 0 };
 const remotes = new Map();
 let myBubble = null, myBubbleTimer = 0;
 const cleanName = n => String(n || 'Freshman').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 18) || 'Freshman';
 function profile() { return { n: cleanName(settings.name), c: SWEATERS[settings.sweater] ? settings.sweater : 'Crimson', p: gameStarted ? 1 : 0 }; }
 function updateOnline() {
   const n = remotes.size + 1, el = $('#online');
-  el.textContent = NET.ok ? `● ${n} on campus` : '● offline';
+  const up = NET.clients.filter(c => c.connected).length;
+  el.textContent = NET.ok ? `● ${n} on campus` : NET.gaveUp ? '● offline' : '● connecting…';
+  el.title = `${up} of ${BROKERS.length} relay servers connected`;
   el.classList.toggle('live', NET.ok);
   $('#onlineLine').textContent = NET.ok ? (remotes.size ? `${remotes.size} other ${remotes.size === 1 ? 'person is' : 'people are'} on campus right now.` : 'You\'re the only one on campus right now. Share the link!') : '';
 }
@@ -1518,58 +1530,101 @@ function applyProfile(r, d) {
     r.p.torsoMats[4].map?.dispose(); r.p.torsoMats[4].map = hTex(SWEATERS[c]); r.p.torsoMats[4].needsUpdate = true;
   }
 }
-function removeRemote(id) {
+function removeRemote(id, why = '') {
   const r = remotes.get(id); if (!r) return;
+  console.info('[net] player left:', r.name, why);
   scene.remove(r.p.g); scene.remove(r.bike); r.tag.remove(); r.bubble?.remove();
   remotes.delete(id); updateOnline();
   if (r.known) chatLine(null, `${r.name} left.`);
 }
-async function startNet() {
-  try {
-    const { joinRoom } = await import(TRYSTERO_URL);
-    const room = joinRoom({ appId: 'hassmax-harvard-simulator-v1' }, 'campus');
-    NET.room = room; NET.ok = true;
-    for (const k of ['state', 'hello', 'chat']) NET.act[k] = room.makeAction(k);
-    NET.act.hello.onMessage = (d, { peerId }) => { if (d && typeof d === 'object') { const r = getRemote(peerId); r.seen = performance.now(); applyProfile(r, d); } };
-    NET.act.state.onMessage = (d, { peerId }) => {
-      if (!Array.isArray(d) || d.length < 7 || !d.slice(0, 5).every(Number.isFinite)) return;
-      const r = getRemote(peerId);
-      const [x, y, z, f, sp, flags, sw, nm] = d;
-      if (!r.known || (typeof nm === 'string' && cleanName(nm) !== r.name)) applyProfile(r, { n: typeof nm === 'string' ? nm : r.name, c: SWEATERS[sw] ? sw : r.sweater, p: 1 });
-      r.tgt = { x, y, z, f }; r.speed = sp; r.biking = !!(flags & 1); r.swim = !!(flags & 2); r.seen = performance.now();
-      if (r.cur.y < -50) Object.assign(r.cur, r.tgt);
-      if (typeof sw === 'string' && SWEATERS[sw] && sw !== r.sweater) applyProfile(r, { n: r.name, c: sw });
-    };
-    NET.act.chat.onMessage = (d, { peerId }) => {
-      if (!d || typeof d.t !== 'string') return;
-      const r = getRemote(peerId); if (d.n) applyProfile(r, { n: d.n, c: r.sweater });
-      const text = d.t.slice(0, 200); chatLine(r.name, text);
-      showBubble(r, text);
-    };
-    room.onPeerJoin = id => { getRemote(id); NET.act.hello.send(profile(), { target: id }); NET.sent = ''; };
-    room.onPeerLeave = id => removeRemote(id);
-    addEventListener('pagehide', () => { try { room.leave(); } catch { /* ignore */ } });
-    updateOnline();
-  } catch (err) {
-    console.warn('Multiplayer unavailable:', err);
-    NET.ok = false; updateOnline();
+function netSend(kind, data, only) {
+  const msg = JSON.stringify({ i: MY_ID, q: ++NET.seq, d: data });
+  for (const c of only ? [only] : NET.clients) if (c.connected) c.publish(`${TOPIC}/${kind}`, msg, { qos: 0 });
+}
+function onNetMessage(topic, buf) {
+  let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+  if (!m || typeof m.i !== 'string' || m.i === MY_ID || m.i.length > 40 || !Number.isFinite(m.q)) return;
+  const kind = topic.slice(TOPIC.length + 1), id = m.i, d = m.d;
+  // the same message arrives once per broker: keep only the first copy
+  const key = id + ':' + m.q;
+  if (NET.seen.has(key)) return;
+  NET.seen.add(key); if (NET.seen.size > 4000) NET.seen = new Set([...NET.seen].slice(-1500));
+  if (kind === 'l') return removeRemote(id, m.q === 1e12 ? 'connection dropped' : 'closed the page');
+  if (kind === 'h') {
+    if (!d || typeof d !== 'object') return;
+    const r = getRemote(id); r.seen = performance.now(); applyProfile(r, d);
+    if (!NET.helloed.has(id)) { NET.helloed.add(id); netSend('h', profile()); NET.sent = ''; } // introduce ourselves back
+    return;
+  }
+  if (kind === 's') {
+    if (!Array.isArray(d) || d.length < 7 || !d.slice(0, 5).every(Number.isFinite)) return;
+    if (m.q < (NET.lastQ.get(id) || 0)) return; // older than what we have (arrived late via a slower broker)
+    NET.lastQ.set(id, m.q);
+    const r = getRemote(id);
+    const [x, y, z, f, sp, flags, sw, nm] = d;
+    if (!r.known || (typeof nm === 'string' && cleanName(nm) !== r.name)) applyProfile(r, { n: typeof nm === 'string' ? nm : r.name, c: SWEATERS[sw] ? sw : r.sweater, p: 1 });
+    r.tgt = { x, y, z, f }; r.speed = sp; r.biking = !!(flags & 1); r.swim = !!(flags & 2); r.seen = performance.now();
+    if (r.cur.y < -50) Object.assign(r.cur, r.tgt);
+    if (typeof sw === 'string' && SWEATERS[sw] && sw !== r.sweater) applyProfile(r, { n: r.name, c: sw });
+    return;
+  }
+  if (kind === 'c') {
+    if (!d || typeof d.t !== 'string') return;
+    const r = getRemote(id); r.seen = performance.now(); if (d.n) applyProfile(r, { n: d.n, c: r.sweater, p: 1 });
+    const text = d.t.slice(0, 200); chatLine(r.name, text); showBubble(r, text);
   }
 }
-function announce() { if (NET.ok) NET.act.hello.send(profile()).catch(() => {}); }
-function netTick(dt) {
+async function startNet() {
+  let mqtt;
+  try { mqtt = (await import(MQTT_URL)).default; }
+  catch (err) { console.warn('Multiplayer library failed to load:', err); NET.gaveUp = true; updateOnline(); return; }
+  for (const url of BROKERS) {
+    try {
+      const c = mqtt.connect(url, {
+        clientId: 'hs_' + MY_ID.slice(0, 10) + '_' + Math.random().toString(36).slice(2, 7),
+        clean: true, keepalive: 30, connectTimeout: 10000, reconnectPeriod: 4000,
+        will: { topic: `${TOPIC}/l`, payload: JSON.stringify({ i: MY_ID, q: 1e12, d: 0 }), qos: 0, retain: false },
+      });
+      c.on('connect', () => {
+        c.subscribe(`${TOPIC}/#`, { qos: 0 });
+        NET.ok = true; updateOnline();
+        netSend('h', profile(), c); NET.sent = '';
+      });
+      c.on('message', onNetMessage);
+      c.on('close', () => { console.info('[net] relay closed', url.replace(/\/\/.*@/, '//')); NET.ok = NET.clients.some(x => x.connected); updateOnline(); });
+      c.on('error', err => console.warn('Relay', url.replace(/\/\/.*@/, '//'), err?.message || err));
+      NET.clients.push(c);
+    } catch (err) { console.warn('Relay', url, err); }
+  }
+  setTimeout(() => { if (!NET.ok) { NET.gaveUp = true; updateOnline(); } }, 15000);
+  // say goodbye as early as possible when the tab closes; the broker's last-will message and the
+  // 30 s timeout cover crashes and closed laptops
+  let saidBye = false;
+  const bye = () => { if (!saidBye) { saidBye = true; netSend('l', 0); } };
+  addEventListener('beforeunload', bye); addEventListener('pagehide', bye);
+  updateOnline();
+}
+function announce() { if (NET.ok) netSend('h', profile()); }
+// Sending runs on a timer rather than the render loop: browsers pause rendering in background tabs,
+// and we don't want players to vanish for everyone else just because they switched tabs.
+setInterval(netSendTick, 150);
+function netSendTick() {
   const now = performance.now();
-  // send our state ~10x a second while moving, and a heartbeat every 2 s
-  if (NET.ok && !gameStarted && now - NET.lastBeat > 3000) { NET.act.hello.send(profile()).catch(() => {}); NET.lastBeat = now; }
-  if (NET.ok && gameStarted && now - NET.lastSent > 100) {
+  // state ~6x a second while moving, and a heartbeat every 2 s
+  if (NET.ok && !gameStarted && now - NET.lastBeat > 3000) { netSend('h', profile()); NET.lastBeat = now; }
+  if (NET.ok && gameStarted && now - NET.lastSent > 140) {
     const msg = [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.facing.toFixed(3), +P.speed.toFixed(2), (P.biking ? 1 : 0) | (P.swimming ? 2 : 0), settings.sweater, cleanName(settings.name)];
     const key = msg.join(',');
     if (key !== NET.sent || now - NET.lastBeat > 2000) {
-      NET.act.state.send(msg).catch(() => {}); NET.sent = key; NET.lastBeat = now;
+      netSend('s', msg); NET.sent = key; NET.lastBeat = now;
     }
     NET.lastSent = now;
   }
+  for (const r of remotes.values()) if (now - r.seen > 30000) removeRemote(r.id, 'timed out'); // heartbeats come every 2-3 s
+}
+function netTick(dt) {
+  const now = performance.now();
   for (const r of remotes.values()) {
-    if (now - r.seen > 45000) { removeRemote(r.id); continue; }
     r.p.g.visible = !!r.tgt; r.tag.hidden = !r.tgt;
     if (!r.tgt) continue;
     const k = 1 - Math.pow(.0005, dt), c = r.cur, t = r.tgt;
@@ -1611,7 +1666,7 @@ $('#chatForm').addEventListener('submit', e => {
   if (text) {
     chatLine(cleanName(settings.name), text);
     myBubble?.remove(); myBubble = makeBubble(text); myBubbleTimer = performance.now() + 7000;
-    if (NET.ok) NET.act.chat.send({ n: cleanName(settings.name), t: text }).catch(() => {});
+    if (NET.ok) netSend('c', { n: cleanName(settings.name), t: text });
     else chatLine(null, 'Offline: multiplayer could not connect, so nobody else can see this.');
   }
   closeChat();

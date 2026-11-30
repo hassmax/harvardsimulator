@@ -14,11 +14,14 @@ Harvard and its neighbourhood in your browser, at real-world scale. The map is g
 - **Multiplayer and chat:** everyone who opens the link shares the same campus. You see other players walking, biking and swimming, with name tags. Press `Enter` to chat; messages appear in the chat log and as speech bubbles.
 
 ### How multiplayer works
-There is no game server. Browsers connect to each other directly over WebRTC using [Trystero](https://github.com/dmotz/trystero), loaded from jsDelivr. Public Nostr relays are only used so players can find each other. Because of that:
-- Chat is not stored anywhere and there's no moderation. Messages exist only in the browsers that are open at the time.
-- Each player connects directly to every other player, so it's best for small groups (roughly up to 20 people at once).
-- As with any WebRTC app, peers can see each other's IP addresses.
-- Some strict corporate or school networks block WebRTC. On those networks the game still works, but in single-player mode.
+There's no game server of our own. Positions and chat are relayed through free public **MQTT brokers** over secure WebSockets: `broker.emqx.io`, `broker.hivemq.com`, `test.mosquitto.org` and `public.cloud.shiftr.io`. The client is [mqtt.js](https://github.com/mqttjs/MQTT.js), loaded from unpkg.
+
+Every player connects to all four brokers and publishes to each, so friends end up sharing at least one even if some are down or blocked. Duplicate messages are dropped. Hover over the "on campus" counter to see how many relays you're connected to.
+
+Things to know:
+- Messages pass through public test brokers, so anyone subscribed to the game's topic could read them. Chat isn't stored or moderated.
+- The public brokers are free and best-effort, which is fine for a group of friends. For a big crowd you'd want your own broker; add `?mqtt=wss://your-broker/mqtt` to the URL to use one.
+- Brokers on ports 8084, 8884 and 8081 may be blocked on very strict networks. `public.cloud.shiftr.io` uses the standard port 443.
 
 ## Run it
 It's a static site with no build step:
