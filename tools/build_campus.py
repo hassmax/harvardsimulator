@@ -116,7 +116,7 @@ HEIGHT_BY_NAME = {  # metres to top of walls, where OSM has none or it is clearl
 }
 ROOF_TOWER = {"Memorial Hall Tower": ("hipped", 19)}
 ROOF_BY_NAME = {"Memorial Church": ("gabled", 7), "Memorial Hall": ("gabled", 11), "Sever Hall": ("hipped", 6),
-                "Austin Hall": ("hipped", 6), "Massachusetts Hall": ("gabled", 5), "Holden Chapel": ("gabled", 4),
+                "Austin Hall": ("hipped", 9), "Massachusetts Hall": ("gabled", 5), "Holden Chapel": ("gabled", 4),
                 "Weld Boathouse": ("hipped", 4), "Langdell Hall": ("flat", 0),
                 "Weld Hall": ("hipped", 5), "Grays Hall": ("hipped", 5), "Harvard Hall": ("gabled", 6), "Gannett House": ("gabled", 3.5),
                 "Holworthy Hall": ("gabled", 5), "Hollis Hall": ("gabled", 5), "Stoughton Hall": ("gabled", 5)}
@@ -180,7 +180,7 @@ def add_building(polys, t, is_part=False):
             rh = num(t.get("roof:height"))
         ob, rect = obb(p)
         if roof != "flat":
-            if rect < 0.72:
+            if rect < 0.72 and name not in ROOF_BY_NAME and name not in ROOF_TOWER:  # (named roofs are deliberate)
                 roof = "hipped" if area < 400 else "flat"
             if rh is None: rh = min(ob[3] * (0.42 if roof == "gabled" else 0.35), 6.5)
             if height and not name in HEIGHT_BY_NAME: wall = max(3, height - rh)
