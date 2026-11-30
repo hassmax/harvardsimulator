@@ -65,7 +65,7 @@ const FACADES = {
   modernbrick: { wall: '#874033', mortar: '#6d3226', trim: '#3a3a3a', glass: '#2e3a46', bricks: true, band: true },
   granite:     { wall: '#d3cfc3', trim: '#efece3', glass: '#26303b', blocks: true, win: 'sash', lintel: '#bfbab0' },
   limestone:   { wall: '#ddd1b4', trim: '#efe6cf', glass: '#26303b', blocks: true, win: 'one', lintel: '#cbbd9c' },
-  limestone2:  { wall: '#d9caa8', trim: '#8f8a80', glass: '#3b4a58', blocks: true, win: 'tall' },
+  limestone2:  { wall: '#d6c7a3', trim: '#5f5a52', glass: '#3b4a58', blocks: true, win: 'tall' },
   brownstone:  { wall: '#7e4f3d', trim: '#c9a98c', glass: '#26303b', blocks: true, win: 'arch', lintel: '#c7ad8a' },
   austin:      { wall: '#7a4a38', trim: '#cdb48f', glass: '#26303b', blocks: true, win: 'arch', lintel: '#d2bb94', checker: true },
   stucco:      { wall: '#ece3cc', trim: '#ffffff', glass: '#2a3742', win: 'one', lintel: '#d9cfb6' },
@@ -141,9 +141,13 @@ function facade(style) {
     } else if (S.garage) {
       g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 120, w, 56);
     } else if (S.win === 'tall') {
-      g.fillStyle = S.trim; g.fillRect(28, 30, 200, 196);
-      glassFill(g, 34, 36, 188, 184, S.glass);
-      g.fillStyle = S.trim; g.fillRect(126, 36, 4, 184); g.fillRect(34, 150, 188, 4);
+      // large, deeply recessed windows: a stone surround, then a shadowed reveal before the glass
+      g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(22, 24, 212, 210);
+      g.fillStyle = S.trim; g.fillRect(30, 32, 196, 192);
+      glassFill(g, 40, 42, 176, 176, S.glass);
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(40, 42, 176, 10); g.fillRect(40, 42, 10, 176);
+      g.fillStyle = '#ddd2b6'; g.fillRect(36, 220, 184, 8);
+      g.fillStyle = S.trim; g.fillRect(126, 52, 4, 166); g.fillRect(50, 150, 166, 4);
     } else {
       drawWindow(g, S, 84, 60, 88, 150);
     }
@@ -396,7 +400,7 @@ function buildWorld(data) {
     const vS = floors / Math.max(2.4, y1 - y0);
     addWalls(B, outer, y0, y1, col, true, .25, vS);
     for (const h of holes) addWalls(B, h, y0, y1, col, false, .25, vS);
-    if (SHOPPY.has(style) && y1 > 6 && y0 === 0) addWalls(storefront, outer, 0, 4.2, jitter(c3(pick([0x2f5d50, 0x7a1222, 0x1d3b5c, 0x3a3a3a, 0x6b4a2b])), .1), true, 1 / 6, 1 / 4.2, .06);
+    if (SHOPPY.has(style) && y1 > 6 && y0 === 0) addWalls(storefront, outer, 0, 4.2, c3(pick([0x2f5d50, 0x7a1222, 0x1d3b5c, 0x3a3a3a, 0x6b4a2b])).lerp(WHITE, .5), true, 1 / 6, 1 / 4.2, .06); // pale tint so the glass still reads
     if (y0 > 0) addCap(roofFlat, outer, holes, y0, c3(0x8a8a8a));
     // stone base course and a projecting cornice give the masonry buildings some depth
     const trim = TRIM[style];
@@ -645,31 +649,66 @@ function portico(edge, o) {
   }
 }
 // Austin Hall's entrance: a sandstone block pierced by three round arches.
-function austinArches(edge) {
+function austinArches(edge) { archPorch(edge, {}); }
+// A stone porch pierced by three round arches, standing against a facade line.
+function archPorch(edge, o) {
   const [ax, az, bx, bz, nx, nz] = edge, L = Math.hypot(bx - ax, bz - az);
   const ux = (bx - ax) / L, uz = (bz - az) / L;
-  const W = 19, H = 10, D = 3.4, aw = 4.4, spring = 4.4;
+  const W = o.W ?? 19, H = o.H ?? 10, D = o.D ?? 3.4, aw = o.aw ?? 4.4, spring = o.spring ?? 4.4, gap = o.gap ?? 5.6;
   const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, H); sh.lineTo(-W / 2, H); sh.closePath();
-  for (const c of [-5.6, 0, 5.6]) {
+  for (const c of [-gap, 0, gap]) {
     const hole = new THREE.Path(); hole.moveTo(c - aw / 2, 0); hole.lineTo(c + aw / 2, 0); hole.lineTo(c + aw / 2, spring);
     hole.absarc(c, spring, aw / 2, 0, Math.PI, false); hole.lineTo(c - aw / 2, 0); sh.holes.push(hole);
   }
   const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 16 });
-  const sand = M(0xd4bf98, { side: THREE.DoubleSide }), mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  const sand = M(o.color ?? 0xd4bf98, { side: THREE.DoubleSide }), mx = (ax + bx) / 2, mz = (az + bz) / 2;
   const m = new THREE.Mesh(g, sand); m.castShadow = m.receiveShadow = true;
   // local x → along the facade, local z → outward
   m.matrixAutoUpdate = false;
   m.matrix.set(ux, 0, nx, mx, 0, 1, 0, 0, uz, 0, nz, mz, 0, 0, 0, 1); scene.add(m);
   // voussoir band and a dark recessed doorway inside each arch
-  for (const c of [-5.6, 0, 5.6]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(aw / 2 + .35, .35, 6, 16, Math.PI), M(0x8a5a45));
+  for (const c of [-gap, 0, gap]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(aw / 2 + .35, .35, 6, 16, Math.PI), M(o.trim ?? 0x8a5a45));
     ring.position.set(mx + ux * c + nx * (D + .05), spring, mz + uz * c + nz * (D + .05)); ring.rotation.y = Math.atan2(-uz, ux); scene.add(ring);
     const door = box(aw * .8, spring + 1.4, .2, M(0x3a2a20), mx + ux * c + nx * .15, (spring + 1.4) / 2, mz + uz * c + nz * .15, scene, Math.atan2(-uz, ux));
     door.castShadow = false;
   }
-  for (const [s, w] of [[-8.65, 1.7], [-2.8, 1.2], [2.8, 1.2], [8.65, 1.7]]) addOBB(mx + ux * s + nx * D / 2, mz + uz * s + nz * D / 2, Math.atan2(uz, ux), w, D); // piers
+  const outer = (W / 2 + gap + aw / 2) / 2, outerW = W / 2 - gap - aw / 2, inner = gap / 2, innerW = gap - aw;
+  for (const [s, w] of [[-outer, outerW], [-inner, innerW], [inner, innerW], [outer, outerW]]) addOBB(mx + ux * s + nx * D / 2, mz + uz * s + nz * D / 2, Math.atan2(uz, ux), w, D); // piers
   // a few steps up to the porch
   box(W, .3, 1.2, sand, mx + nx * (D + .6), .15, mz + nz * (D + .6), scene, Math.atan2(-uz, ux));
+}
+// Storefront signs: every named shop/restaurant/café in OSM, on the street-facing wall of its building.
+function buildSigns(signs) {
+  if (!signs.length) return;
+  const cols = 8, rows = Math.ceil(Math.min(signs.length, 256) / cols), TW = 256, TH = 48;
+  const canvas = document.createElement('canvas'); canvas.width = cols * TW; canvas.height = rows * TH;
+  const g = canvas.getContext('2d');
+  const PALETTE = {
+    restaurant: ['#1f4d3a', '#5a1a1a', '#2b2b2b', '#6b3a12'], cafe: ['#4a2e1e', '#1f3d4d', '#2f4a2a'], fast_food: ['#a51c30', '#c46a12', '#1d3b5c'],
+    bank: ['#1d3b5c', '#2a4f3a'], bar: ['#2b2b2b', '#4a1a2a'], pub: ['#2f3a20', '#3a2414'], ice_cream: ['#c7487a', '#2f8a8a'],
+    hotel: ['#5a1a2a', '#1d2b4a'], shop: ['#1d3b5c', '#a51c30', '#2b2b2b', '#2f5d50', '#6b4a2b', '#5a3a6b', '#b08d2a'],
+  };
+  const hash = t => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const B = new Batch();
+  signs.slice(0, 256).forEach(([x, z, nx, nz, w, y, name, kind], i) => {
+    const cx = (i % cols) * TW, cy = Math.floor(i / cols) * TH, pal = PALETTE[kind] || PALETTE.shop, h = hash(name);
+    g.fillStyle = pal[h % pal.length]; g.fillRect(cx, cy, TW, TH);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.strokeRect(cx + 3, cy + 3, TW - 6, TH - 6);
+    const light = h % 3 === 0 ? '#f3d58a' : '#ffffff';
+    let size = 30; g.font = `bold ${size}px Georgia`;
+    while (g.measureText(name).width > TW - 18 && size > 11) { size--; g.font = `${h % 2 ? 'bold' : '600'} ${size}px ${h % 2 ? 'Georgia' : 'system-ui, sans-serif'}`; }
+    g.fillStyle = light; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx + TW / 2, cy + TH / 2 + 1);
+    // a quad facing out of the wall, w metres wide and 0.9 m tall, with its own atlas tile
+    // left-to-right as seen by someone on the street looking at the wall
+    const ux = nz, uz = -nx, hw = w / 2, hh = .45;
+    const u0 = cx / canvas.width, u1 = (cx + TW) / canvas.width, v1 = 1 - cy / canvas.height, v0 = 1 - (cy + TH) / canvas.height;
+    const a = B.v(x - ux * hw, y - hh, z - uz * hw, u0, v0), b = B.v(x + ux * hw, y - hh, z + uz * hw, u1, v0);
+    const c = B.v(x + ux * hw, y + hh, z + uz * hw, u1, v1), d = B.v(x - ux * hw, y + hh, z - uz * hw, u0, v1);
+    B.tri(a, b, c); B.tri(a, c, d); // faces the street
+  });
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  B.mesh(new THREE.MeshStandardMaterial({ map: tex, roughness: .6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .25 }), { shadow: false });
 }
 function cupola(x, y, z, s = 1) {
   box(2.8 * s, 2.4 * s, 2.8 * s, MAT.white, x, y + 1.2 * s, z);
@@ -801,6 +840,10 @@ function buildOrnaments(data) {
     mist.geo = new THREE.BufferGeometry(); mist.geo.setAttribute('position', new THREE.BufferAttribute(mist.pos, 3));
     scene.add(new THREE.Points(mist.geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: .35, depthWrite: false })));
   }
+
+  // Wasserstein Hall: variegated limestone with arched entrance porches on Mass Ave (Robert A.M. Stern, 2011)
+  if (F.wasserstein) archPorch(F.wasserstein, { W: 15, H: 9, D: 2.6, aw: 3.6, spring: 4.2, gap: 4.6, color: 0xd9cbab, trim: 0xc4b48e });
+  buildSigns(data.signs || []);
 
   // 9 Bowdoin Street marker
   const hb = LM['9 Bowdoin Street'];
@@ -1008,6 +1051,7 @@ let paused = true, gameStarted = false, worldReady = false;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if ($('#chat').classList.contains('open')) { if (e.key === 'Escape') closeChat(); else $('#chatInput').focus(); return; }
+  if (profOpen) { if (e.key === 'Escape') closeProf(); else $('#profInput').focus(); return; }
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'NumpadEnter'].includes(e.code)) e.preventDefault(); // (Enter must not also submit the chat box it opens)
   if (!keys.has(e.code)) onPress(e.code);
   keys.add(e.code);
@@ -1112,6 +1156,8 @@ function toggleBike() {
 let footRubs = store.get('hs_rubs', 0);
 function nearLM(key, extra) { const l = LM[key]; return l && Math.hypot(P.x - l[0], P.z - l[1]) < l[2] + extra; }
 function interact() {
+  const pid = nearestProf();
+  if (pid) return openProf(pid);
   if (Math.hypot(P.x - statuePos.x, P.z - statuePos.z) < 6.5) {
     footRubs++; store.set('hs_rubs', footRubs);
     goldFoot.scale.set(1.2, 1.2, 1.2); setTimeout(() => goldFoot.scale.set(1, 1, 1), 250);
@@ -1395,6 +1441,7 @@ function update(dt) {
   if ((hudTick = (hudTick + 1) % 6) === 0) {
     let near = null, nd = 1e9;
     for (const l of LANDMARKS) { const d = Math.hypot(l.x - P.x, l.z - P.z); if (d < l.r && d < nd) { nd = d; near = l; } }
+    if (profOpen) near = null; // the conversation panel replaces the info card
     if (near !== lastCard) {
       lastCard = near; $('#card').classList.toggle('hidden', !near);
       if (near) { $('#cardTitle').textContent = near.name; $('#cardText').textContent = near.info; }
@@ -1406,7 +1453,7 @@ function update(dt) {
 }
 function updateTags() {
   placeTag(nameTag, P.x, P.y + 2.35, P.z, 60);
-  LANDMARKS.forEach((l, i) => placeTag(lmTags[i], l.x, l.ly, l.z, 170));
+  LANDMARKS.forEach((l, i) => { if (l.prof) lmTags[i].style.display = 'none'; else placeTag(lmTags[i], l.x, l.ly, l.z, 170); });
   for (const r of remotes.values()) {
     placeTag(r.tag, r.cur.x, r.cur.y + 2.35, r.cur.z, 120);
     if (r.bubble) placeTag(r.bubble, r.cur.x, r.cur.y + 2.9, r.cur.z, 80);
@@ -1423,7 +1470,8 @@ function loop() {
     sun.position.set(SUN_OFF.x, SUN_OFF.y, SUN_OFF.z); sun.target.position.set(0, 0, 0);
   }
   netTick(dt);
-  if (gameStarted) updateTags();
+  profTick(dt, performance.now());
+  if (gameStarted) { updateTags(); profTags(); }
   renderer.render(scene, camera);
   if (gameStarted && !paused) drawMinimap();
 }
@@ -1568,6 +1616,12 @@ function onNetMessage(topic, buf) {
     if (typeof sw === 'string' && SWEATERS[sw] && sw !== r.sweater) applyProfile(r, { n: r.name, c: sw });
     return;
   }
+  if (kind === 'p') {
+    if (!d || !PROFS[d.p] || typeof d.a !== 'string') return;
+    const to = cleanName(d.to), a = d.a.slice(0, 1200);
+    profSay(d.p, a); profChatLine(d.p, to, a);
+    return;
+  }
   if (kind === 'c') {
     if (!d || typeof d.t !== 'string') return;
     const r = getRemote(id); r.seen = performance.now(); if (d.n) applyProfile(r, { n: d.n, c: r.sweater, p: 1 });
@@ -1663,8 +1717,11 @@ function closeChat() {
 $('#chatForm').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#chatInput').value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
+  const mention = text.match(/^@(feldman|eichensehr|weinrib)\b[\s,:]*(.*)$/i);
+  if (mention && !mention[2].trim()) { chatLine(null, `Add a question after @${mention[1].toLowerCase()}.`); closeChat(); return; }
   if (text) {
     chatLine(cleanName(settings.name), text);
+    if (mention) profExchange(mention[1].toLowerCase(), mention[2].trim());
     myBubble?.remove(); myBubble = makeBubble(text); myBubbleTimer = performance.now() + 7000;
     if (NET.ok) netSend('c', { n: cleanName(settings.name), t: text });
     else chatLine(null, 'Offline: multiplayer could not connect, so nobody else can see this.');
@@ -1672,6 +1729,140 @@ $('#chatForm').addEventListener('submit', e => {
   closeChat();
 });
 $('#chatInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeChat(); } });
+
+
+/* ---------------- professors (AI stand-ins) ----------------
+   Profs. Feldman, Eichensehr and Weinrib stand at the Law School. Walk up and press E to talk,
+   or type "@feldman …" in the public chat. Answers come from the professor service in
+   professor-api/ (a Cloudflare Worker that holds the Claude API key and the study description).
+   They are clearly labelled as AI stand-ins, not the real professors. */
+const PROF_API_DEFAULT = ''; // set to the Worker URL after deploying professor-api/, e.g. https://harvard-simulator-professors.<you>.workers.dev
+const PROF_API = (new URLSearchParams(location.search).get('profapi') || PROF_API_DEFAULT).replace(/\/+$/, '');
+const PROFS = {
+  feldman: { name: 'Prof. Noah Feldman', short: 'Prof. Feldman', coat: 0x2b3440, hair: 0x3a3a3a, where: 'langdell', out: 14 },
+  eichensehr: { name: 'Prof. Kristen Eichensehr', short: 'Prof. Eichensehr', coat: 0x3d2a45, hair: 0x6b4a2b, where: 'wasserstein', out: 8 },
+  weinrib: { name: 'Prof. Laura Weinrib', short: 'Prof. Weinrib', coat: 0x1f3a33, hair: 0x2b1d14, where: 'austin', out: 9 },
+};
+for (const P_ of Object.values(PROFS)) Object.assign(P_, { hist: [], busy: false, p: null, tag: null, bubble: null, bubbleT: 0, x: 0, z: 0, f: 0 });
+let profOpen = null;
+function buildProfessors(F) {
+  for (const [id, pr] of Object.entries(PROFS)) {
+    const e = F[pr.where];
+    if (!e) continue;
+    const [ax, az, bx, bz, nx, nz] = e;
+    let x = (ax + bx) / 2 + nx * pr.out, z = (az + bz) / 2 + nz * pr.out;
+    // find a clear spot near there
+    outer: for (let r = 0; r < 25; r += 1) for (let a = 0; a < 6.28; a += .5) {
+      const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+      if (!solidAt(px, pz, 1) && !blocked(px, pz, 0) && !inWater(px, pz)) { x = px; z = pz; break outer; }
+    }
+    pr.x = x; pr.z = z; pr.f = Math.atan2(-nx, -nz) + Math.PI;
+    pr.p = makePerson(pr.coat, { skin: 0xe0b48e, hair: pr.hair, pants: 0x2a2a2a });
+    // a white shirt collar and a tie/scarf so they read as faculty rather than students
+    box(.3, .14, .02, MAT.white, 0, .6, .16, pr.p.hips); box(.09, .4, .02, M(0xa51c30), 0, .38, .165, pr.p.hips);
+    pr.p.g.position.set(x, 0, z); pr.p.g.rotation.y = pr.f; scene.add(pr.p.g);
+    addOBB(x, z, 0, .8, .8);
+    pr.tag = document.createElement('div'); pr.tag.className = 'tag prof'; pr.tag.innerHTML = `${pr.short}<i>AI</i>`; pr.tag.style.display = 'none'; document.body.appendChild(pr.tag);
+    LANDMARKS.push({ name: pr.short + ' (AI)', key: '', info: `An AI stand-in for ${pr.name}, not the real professor. Press E to ask about the study.`, x, z, r: 7, ly: 3.2, prof: id });
+  }
+}
+function nearestProf(maxD = 5) {
+  let best = null, bd = maxD;
+  for (const [id, pr] of Object.entries(PROFS)) { if (!pr.p) continue; const d = Math.hypot(P.x - pr.x, P.z - pr.z); if (d < bd) { bd = d; best = id; } }
+  return best;
+}
+function profTick(dt, now) {
+  for (const pr of Object.values(PROFS)) {
+    if (!pr.p) continue;
+    // turn to face the closest player within 9 m
+    let tx = null, tz = null, bd = 9;
+    const consider = (x, z) => { const d = Math.hypot(x - pr.x, z - pr.z); if (d < bd) { bd = d; tx = x; tz = z; } };
+    if (gameStarted) consider(P.x, P.z);
+    for (const r of remotes.values()) if (r.tgt) consider(r.cur.x, r.cur.z);
+    const want = tx === null ? pr.f : Math.atan2(tx - pr.x, tz - pr.z);
+    const cur = pr.p.g.rotation.y, diff = ((want - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    pr.p.g.rotation.y = cur + diff * Math.min(1, dt * 4);
+    animatePerson(pr.p, 0, 0);
+    pr.p.armR.rotation.x = pr.busy ? -0.9 + Math.sin(now * .008) * .25 : Math.sin(now * .0011) * .06; // gesture while "thinking"
+    if (pr.bubble && now > pr.bubbleT) { pr.bubble.remove(); pr.bubble = null; }
+  }
+}
+function profSay(id, text) {
+  const pr = PROFS[id]; pr.bubble?.remove(); pr.bubble = makeBubble(text); pr.bubbleT = performance.now() + Math.min(16000, 4000 + text.length * 60);
+}
+function profTags() {
+  for (const pr of Object.values(PROFS)) {
+    if (!pr.p) continue;
+    placeTag(pr.tag, pr.x, 2.4, pr.z, 70);
+    if (pr.bubble) placeTag(pr.bubble, pr.x, 3.0, pr.z, 70);
+  }
+}
+async function askProfessor(id, text) {
+  const pr = PROFS[id];
+  if (!PROF_API) return { ok: false, reply: `(${pr.short} isn't connected yet: the site owner still needs to deploy the professor service.)` };
+  pr.hist.push({ role: 'user', content: text });
+  pr.busy = true;
+  try {
+    const res = await fetch(PROF_API + '/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ professor: id, player: cleanName(settings.name), messages: pr.hist.slice(-24) }),
+    });
+    const j = await res.json().catch(() => ({}));
+    const reply = (j.reply || j.error || `(${pr.short} couldn't answer just now.)`).toString().slice(0, 1200);
+    if (res.ok && j.reply) { pr.hist.push({ role: 'assistant', content: reply }); return { ok: true, reply }; }
+    pr.hist.pop();
+    return { ok: false, reply };
+  } catch (err) {
+    console.warn('Professor service unreachable', err);
+    pr.hist.pop();
+    return { ok: false, reply: `(${pr.short} can't be reached right now. Try again in a moment.)` };
+  } finally { pr.busy = false; }
+}
+function profLogLine(cls, text) {
+  const log = $('#profLog'), el = document.createElement('div'); el.className = cls; el.textContent = text;
+  log.appendChild(el); log.scrollTop = log.scrollHeight; return el;
+}
+function openProf(id) {
+  const pr = PROFS[id]; profOpen = id; keys.clear();
+  $('#profName').textContent = pr.name;
+  const log = $('#profLog'); log.innerHTML = '';
+  profLogLine('note', `This is an AI character, not ${pr.name}. Answers come only from the study description and may be incomplete.`);
+  if (!pr.hist.length) profLogLine('a', `Hello${settings.name ? ', ' + cleanName(settings.name) : ''}! Ask me anything about the study.`);
+  for (const m of pr.hist) profLogLine(m.role === 'user' ? 'q' : 'a', m.content);
+  $('#prof').classList.remove('hidden');
+  setTimeout(() => $('#profInput').focus(), 0); // after this keypress, so the "E" doesn't land in the box
+}
+function closeProf() { profOpen = null; $('#prof').classList.add('hidden'); $('#profInput').blur(); }
+async function profExchange(id, text, { inPanel = false } = {}) {
+  const pr = PROFS[id], me = cleanName(settings.name);
+  const wait = inPanel ? profLogLine('a wait', `${pr.short} is thinking…`) : null;
+  profSay(id, '…');
+  const { ok, reply } = await askProfessor(id, text);
+  if (wait) { wait.className = 'a'; wait.textContent = reply; $('#profLog').scrollTop = 1e9; }
+  profSay(id, reply);
+  profChatLine(id, me, reply);
+  // let everyone else on campus see the professor's answer too
+  if (ok && NET.ok) netSend('p', { p: id, to: me, q: text.slice(0, 300), a: reply.slice(0, 1200) });
+}
+function profChatLine(id, to, text) {
+  const log = $('#chatLog'), el = document.createElement('div');
+  el.className = 'msg profmsg';
+  const tag = document.createElement('span'); tag.className = 'aitag'; tag.textContent = 'AI';
+  const b = document.createElement('b'); b.textContent = `${PROFS[id].short} → ${to}`;
+  el.append(tag, b, document.createTextNode(text));
+  log.appendChild(el); while (log.children.length > 60) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
+  setTimeout(() => el.classList.add('old'), 20000);
+}
+$('#profForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = profOpen, text = $('#profInput').value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 500);
+  if (!id || !text || PROFS[id].busy) return;
+  $('#profInput').value = '';
+  profLogLine('q', text);
+  profExchange(id, text, { inPanel: true });
+});
+$('#profClose').addEventListener('click', closeProf);
+$('#profInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeProf(); } });
 
 /* ---------------- boot ---------------- */
 buildMenu();
@@ -1691,6 +1882,8 @@ startNet();
     setupDistricts();
     drawBase();
     buildNPCs();
+    buildProfessors(data.features || {});
+    lmTags.push(...LANDMARKS.slice(lmTags.length).map(l => { const d = document.createElement('div'); d.className = 'tag lm'; d.textContent = l.name; d.style.display = 'none'; document.body.appendChild(d); return d; }));
     const gate = data.features?.johnston, st = LM['John Harvard Statue'];
     if (gate && st) {
       const dx = st[0] - gate[0], dz = st[1] - gate[1], L = Math.hypot(dx, dz);

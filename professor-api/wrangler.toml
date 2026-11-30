@@ -1,0 +1,16 @@
+# Cloudflare Worker that lets the in-game professors answer questions with Claude.
+# Deploy: see professor-api/README.md
+name = "harvard-simulator-professors"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Sites allowed to call this Worker (comma-separated).
+ALLOWED_ORIGINS = "https://hassmax.github.io,http://localhost:8765"
+
+# Lets `import STUDY from "./study.md"` bundle the study description as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true

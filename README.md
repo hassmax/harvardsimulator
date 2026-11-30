@@ -10,8 +10,19 @@ Harvard and its neighbourhood in your browser, at real-world scale. The map is g
 - Three speedruns, each with a saved personal best: **Yard Dash**, **Law School Run** (Yard → Law School → 9 Bowdoin St), and **River to Avon Hill**.
 - Open the campus map (`M`) and click a landmark to fast-travel there.
 - The HUD shows your current street name and neighbourhood.
+- About 230 shops, restaurants and cafés from OSM, Mass Ave included, have their real names on signs on their buildings' street side.
 - Touch controls work on phones.
 - **Multiplayer and chat:** everyone who opens the link shares the same campus. You see other players walking, biking and swimming, with name tags. Press `Enter` to chat; messages appear in the chat log and as speech bubbles.
+
+### Professors (AI stand-ins)
+Profs. Noah Feldman, Kristen Eichensehr and Laura Weinrib stand around the Law School:
+- Feldman is by Langdell's colonnade.
+- Eichensehr is by Wasserstein Hall on Mass Ave.
+- Weinrib is by Austin Hall's arches.
+
+Walk up and press `E` to ask them about the study, or ask in public chat with `@feldman …`, `@eichensehr …` or `@weinrib …`. Everyone on campus sees the answer.
+
+They're AI characters, labelled "AI stand-in" everywhere, not the real professors. They answer only from the study description in `professor-api/src/study.md`. Answers come from a small Cloudflare Worker that keeps the Claude API key out of the public site; see [`professor-api/README.md`](professor-api/README.md) to deploy it.
 
 ### How multiplayer works
 There's no game server of our own. Positions and chat are relayed through free public **MQTT brokers** over secure WebSockets: `broker.emqx.io`, `broker.hivemq.com`, `test.mosquitto.org` and `public.cloud.shiftr.io`. The client is [mqtt.js](https://github.com/mqttjs/MQTT.js), loaded from unpkg.

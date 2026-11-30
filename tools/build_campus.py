@@ -337,6 +337,64 @@ else:
     landmarks["9 Bowdoin Street"] = [r1(bx), r1(bz), 10]
 print("9 Bowdoin snapped", round(bd, 1), "m")
 
+# ---------------------------------------------------------------- storefront signs
+# Every named shop, restaurant, café, bank… in OSM gets a sign on the street-facing wall of its building.
+SIGN_AMENITY = {"restaurant", "cafe", "fast_food", "bank", "bar", "pub", "pharmacy", "ice_cream", "cinema", "theatre"}
+car_roads = []
+for r in roads:
+    if r["t"] in ("primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian", "trunk"):
+        pts = r["p"]; car_roads.append(LineString([(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)]))
+from shapely.strtree import STRtree
+road_tree = STRtree(car_roads)
+bld_polys = [Polygon([(b["p"][i], b["p"][i + 1]) for i in range(0, len(b["p"]), 2)]) for b in buildings]
+bld_tree = STRtree(bld_polys)
+used = {}   # building index -> list of (edge index, s0, s1) already holding a sign
+signs = []
+for n in NODES.values():
+    t = n["tags"]; name = t.get("name")
+    if not name: continue
+    kind = "shop" if "shop" in t else t.get("amenity") if t.get("amenity") in SIGN_AMENITY else "hotel" if t.get("tourism") == "hotel" else None
+    if not kind: continue
+    x, z = proj(n["lat"], n["lon"])
+    pt = Point(x, z)
+    if not CLIP.contains(pt): continue
+    bi = bld_tree.nearest(pt)
+    poly = bld_polys[bi]
+    if poly.distance(pt) > 15 or buildings[bi]["y"] < 3: continue
+    road = car_roads[road_tree.nearest(pt)]
+    rp = road.interpolate(road.project(pt))
+    ring = orient(poly, 1.0).exterior.coords
+    best = None
+    for i in range(len(ring) - 1):
+        (ax, az), (bx_, bz_) = ring[i], ring[i + 1]
+        L = math.hypot(bx_ - ax, bz_ - az)
+        if L < 3: continue
+        nx, nz = (bz_ - az) / L, -(bx_ - ax) / L
+        mx, mz = (ax + bx_) / 2, (az + bz_) / 2
+        to_road = (rp.x - mx, rp.y - mz); tl = math.hypot(*to_road) or 1
+        facing = (nx * to_road[0] + nz * to_road[1]) / tl
+        if facing < 0.3: continue
+        d = LineString([(ax, az), (bx_, bz_)]).distance(pt)
+        score = d - 6 * facing
+        if best is None or score < best[0]: best = (score, i, ax, az, bx_, bz_, L, nx, nz)
+    if not best: continue
+    _, ei, ax, az, bx_, bz_, L, nx, nz = best
+    w = max(2.6, min(7.5, 0.42 * len(name) + 1.2, L - 0.6))
+    ux, uz = (bx_ - ax) / L, (bz_ - az) / L
+    seg = LineString([(ax, az), (bx_, bz_)])
+    s_mid = seg.project(pt)
+    # slide along the wall to avoid overlapping another sign on the same wall
+    taken = used.setdefault((bi, ei), [])
+    placed = None
+    for shift in [0, 1, -1, 2, -2, 3, -3, 4, -4]:
+        c = min(max(s_mid + shift * (w / 2 + 0.3), w / 2 + 0.2), L - w / 2 - 0.2)
+        if all(abs(c - o) > (w + ow) / 2 + 0.2 for o, ow in taken): placed = c; break
+    if placed is None: continue
+    taken.append((placed, w))
+    h = buildings[bi]["y"]
+    signs.append([r1(ax + ux * placed + nx * 0.12), r1(az + uz * placed + nz * 0.12), round(nx, 3), round(nz, 3), r1(w), r1(3.6 if h >= 6 else min(2.6, h - 0.6)), name[:40], kind])
+print("signs", len(signs))
+
 # ---------------------------------------------------------------- hand-placed ornaments derived from footprints
 features = {}
 def outward_edges(poly):
@@ -386,6 +444,8 @@ def facade_line(name, nx, nz, keep=0.6):
 # Langdell's Ionic colonnade faces east over Holmes Field; Austin's three arches are on its long south side.
 lf = facade_line("Langdell Hall", 1, 0, 0.62)
 if lf: features["langdell"] = lf
+wf = facade_line("Wasserstein Hall", -1, 0, 0.9)
+if wf: features["wasserstein"] = wf
 e = facing_edge("Austin Hall", 0, 1)
 if e: features["austin"] = e
 if "Gannett House" in bpolys and "Langdell Hall" in bpolys:
@@ -402,7 +462,7 @@ out = {
     "attribution": "© OpenStreetMap contributors (ODbL)",
     "origin": [LAT0, LON0],
     "bounds": [r1(x0), r1(z0), r1(x1), r1(z1)],
-    "buildings": buildings, "areas": areas, "roads": roads, "barriers": barriers, "trees": trees, "landmarks": landmarks, "features": features,
+    "buildings": buildings, "areas": areas, "roads": roads, "barriers": barriers, "trees": trees, "landmarks": landmarks, "features": features, "signs": signs,
 }
 (ROOT / "data" / "campus.json").write_text(json.dumps(out, separators=(",", ":")))
 print("buildings", len(buildings), "areas", len(areas), "roads", len(roads), "barriers", len(barriers), "trees", len(trees) // 2)

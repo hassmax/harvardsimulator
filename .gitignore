@@ -1,1 +1,4 @@
 data/osm_raw.json
+professor-api/node_modules/
+professor-api/.dev.vars
+professor-api/.wrangler/

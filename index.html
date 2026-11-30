@@ -58,6 +58,14 @@
     <div id="chatHint">Press <kbd>Enter</kbd> to chat</div>
   </div>
   <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  <div id="prof" class="hidden">
+    <div class="profhead">
+      <div><b id="profName">Professor</b><span class="ai">AI stand-in · not the real professor</span></div>
+      <button id="profClose" class="btn small" type="button">Close (Esc)</button>
+    </div>
+    <div id="profLog"></div>
+    <form id="profForm" autocomplete="off"><input id="profInput" maxlength="500" placeholder="Ask about the study…"><button class="btn small primary" type="submit">Ask</button></form>
+  </div>
   <div id="touch">
     <div id="stick"><div id="knob"></div></div>
     <div class="tbtns">
