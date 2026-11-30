@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["claude/nifty-ritchie-5ucs3q", "main"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
