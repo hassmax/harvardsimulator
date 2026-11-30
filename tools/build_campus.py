@@ -88,10 +88,10 @@ def num(v):
 # ---------------------------------------------------------------- buildings
 STYLE_BY_NAME = {
     "University Hall": "granite", "Langdell Hall": "limestone",
-    "Wasserstein Hall": "limestone2", "Caspersen Student Center": "limestone2", "Clinical Wing": "limestone2", "Hauser Hall": "brick",
-    "Griswold Hall": "modernbrick", "Areeda Hall": "brick", "Lewis International Law Center": "brick", "Hemenway Gym": "brick",
+    "Wasserstein Hall": "limestone2", "Caspersen Student Center": "limestone2", "Clinical Wing": "limestone2", "Hauser Hall": "hauser",
+    "Griswold Hall": "griswold", "Areeda Hall": "brick", "Lewis International Law Center": "brick", "Hemenway Gym": "brick",
     "Austin Hall": "austin", "Wadsworth House": "clap",
-    "Pound Hall": "concrete", "Gund Hall": "concrete", "Carpenter Center": "concrete",
+    "Pound Hall": "poundbrick", "Gund Hall": "concrete", "Carpenter Center": "concrete",
     "Harvard Science Center": "modern", "Smith Campus Center": "concrete", "William James Hall": "modern",
     "Laboratory for Integrated Science and Engineering": "glass", "Tata Hall": "glass",
     "Memorial Church": "brick", "Memorial Hall": "darkbrick", "Memorial Hall Tower": "darkbrick", "Annenberg Hall": "darkbrick",
@@ -106,6 +106,8 @@ STYLE_BY_NAME = {
     "Larsen Building": "brick", "Gutman Library": "concrete", "Harvard Coop": "brick",
 }
 HEIGHT_BY_NAME = {  # metres to top of walls, where OSM has none or it is clearly off
+    # (from photos) Wasserstein is five storeys plus a glass penthouse, taller than OSM's 4 levels
+    "Wasserstein Hall": 21, "Caspersen Student Center": 17, "Clinical Wing": 17,
     "Widener Library": 24, "Memorial Church": 14, "Memorial Hall": 17, "Harvard Science Center": 22,
     "Langdell Hall": 21, "Austin Hall": 13, "Sever Hall": 13, "University Hall": 13, "Massachusetts Hall": 11,
     "Holden Chapel": 9, "Weld Boathouse": 8, "Lowell House": 15, "Dunster House": 15, "Eliot House": 16,
@@ -449,10 +451,31 @@ if wf: features["wasserstein"] = wf
 e = facing_edge("Austin Hall", 0, 1)
 if e: features["austin"] = e
 if "Gannett House" in bpolys and "Langdell Hall" in bpolys:
+    # Gannett's temple-front portico is on a gable end (a short side), facing the Law School
     g, l = bpolys["Gannett House"].centroid, bpolys["Langdell Hall"].centroid
     dx, dz = l.x - g.x, l.y - g.y; L = math.hypot(dx, dz)
-    e = facing_edge("Gannett House", dx / L, dz / L, 0.3)
-    if e: features["gannett"] = e
+    es = list(outward_edges(orient(bpolys["Gannett House"], 1.0)))
+    shortest = min(e[4] for e in es if e[4] > 4)
+    ends = [e for e in es if e[4] < shortest * 1.15]
+    e = max(ends, key=lambda e: e[5] * dx / L + e[6] * dz / L)
+    features["gannett"] = [r1(e[0]), r1(e[1]), r1(e[2]), r1(e[3]), round(e[5], 3), round(e[6], 3)]
+# The WCC's three tall arched entrances are in its end pavilion. OSM splits the complex into Wasserstein,
+# Caspersen and the Clinical Wing, and its south end abuts Pound Hall, so use the outer wall of the
+# merged complex at its north end (Everett Street).
+parts = [bpolys[n] for n in ("Wasserstein Hall", "Caspersen Student Center", "Clinical Wing") if n in bpolys]
+if parts:
+    U = unary_union([p.buffer(0.3) for p in parts]).buffer(-0.3)
+    U = max(explode(U), key=lambda q: q.area)
+    es = [e for e in outward_edges(orient(U, 1.0)) if e[6] < -0.8 and e[4] > 10]
+    if es:
+        e = min(es, key=lambda e: (e[1] + e[3]) / 2)
+        features["wcc_arches"] = [r1(e[0]), r1(e[1]), r1(e[2]), r1(e[3]), round(e[5], 3), round(e[6], 3)]
+# Wasserstein's glass penthouse band, set back from the limestone walls
+if "Wasserstein Hall" in bpolys:
+    ph = bpolys["Wasserstein Hall"].buffer(-7, join_style=2)
+    for q in explode(ph):
+        if q.area > 80:
+            b = poly_json(orient(q.simplify(0.3), 1.0)); b.update({"y": 25, "m": 21, "s": "glass"}); buildings.append(b)
 if "Harvard Hall" in bpolys:
     c = bpolys["Harvard Hall"].centroid; features["cupolas"] = [[r1(c.x), r1(c.y), 12 + 6 * 0.75]]
 jg = node_pos("Johnston Gate")

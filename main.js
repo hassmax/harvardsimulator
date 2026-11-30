@@ -64,10 +64,16 @@ const FACADES = {
   shopbrick:   { wall: '#9a4732', mortar: '#7c3423', trim: '#f1ede3', glass: '#26303b', bricks: true, win: 'one', lintel: '#d8cfbd' },
   modernbrick: { wall: '#874033', mortar: '#6d3226', trim: '#3a3a3a', glass: '#2e3a46', bricks: true, band: true },
   granite:     { wall: '#d3cfc3', trim: '#efece3', glass: '#26303b', blocks: true, win: 'sash', lintel: '#bfbab0' },
-  limestone:   { wall: '#ddd1b4', trim: '#efe6cf', glass: '#26303b', blocks: true, win: 'one', lintel: '#cbbd9c' },
-  limestone2:  { wall: '#d6c7a3', trim: '#5f5a52', glass: '#3b4a58', blocks: true, win: 'tall' },
+  // Langdell-type Indiana limestone: cool grey-white ashlar (from photos)
+  limestone:   { wall: '#d9d6cd', trim: '#ebe8e0', glass: '#26303b', blocks: true, win: 'one', lintel: '#c9c5ba' },
+  // Wasserstein: pale cream limestone in large smooth panels, tall narrow deeply recessed windows in pairs
+  limestone2:  { draw: drawWCC },
+  hauser:      { draw: drawHauser },
+  poundbrick:  { draw: (g, w, h) => drawRibbonBrick(g, w, h, '#58413b', '#47332f', false) },
+  griswold:    { draw: (g, w, h) => drawRibbonBrick(g, w, h, '#5d4648', '#4a3739', true) },
   brownstone:  { wall: '#7e4f3d', trim: '#c9a98c', glass: '#26303b', blocks: true, win: 'arch', lintel: '#c7ad8a' },
-  austin:      { wall: '#7a4a38', trim: '#cdb48f', glass: '#26303b', blocks: true, win: 'arch', lintel: '#d2bb94', checker: true },
+  // Austin Hall: coursed red-brown Longmeadow sandstone, buff Ohio-sandstone trim (checker band and base are added as bands)
+  austin:      { draw: drawAustin },
   stucco:      { wall: '#ece3cc', trim: '#ffffff', glass: '#2a3742', win: 'one', lintel: '#d9cfb6' },
   tan:         { wall: '#c9a77c', trim: '#f4efe6', glass: '#26303b', win: 'one', lintel: '#b08d62' },
   cream:       { wall: '#e8dcc0', trim: '#ffffff', glass: '#26303b', win: 'one', lintel: '#cfc2a3' },
@@ -111,9 +117,84 @@ function drawWindow(g, S, x, y, w, h) {
   }
   if (S.shutters) { g.fillStyle = '#2f3a40'; g.fillRect(x - 26, y, 22, h); g.fillRect(x + w + 4, y, 22, h); g.fillStyle = 'rgba(255,255,255,.12)'; for (let k = y + 6; k < y + h; k += 8) { g.fillRect(x - 24, k, 18, 2); g.fillRect(x + w + 6, k, 18, 2); } }
 }
+function brickBond(g, w, h, wall, mortar, course = 8, len = 20) {
+  g.fillStyle = wall; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += course) {
+    for (let x = ((y / course) % 2) * (len / 2) - len; x < w; x += len) {
+      const v = (Math.random() - .5) * 26; g.fillStyle = `rgba(${v > 0 ? '255,230,210' : '0,0,0'},${Math.abs(v) / 255})`; g.fillRect(x + 1.5, y + 1.5, len - 1.5, course - 1.5);
+    }
+    g.fillStyle = mortar; g.fillRect(0, y, w, 1.5);
+    for (let x = ((y / course) % 2) * (len / 2); x < w; x += len) g.fillRect(x, y, 1.5, course);
+  }
+}
+function drawWCC(g, w, h) {
+  g.fillStyle = '#e3dccb'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${Math.random() * .05})`; g.fillRect(Math.floor(Math.random() * 4) * 64, Math.floor(Math.random() * 2) * 128, 64, 128); }
+  g.fillStyle = 'rgba(0,0,0,.09)'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 1.5, h); for (const y of [0, 128]) g.fillRect(0, y, w, 1.5);
+  // one deeply recessed opening per bay holding a pair of tall narrow lights, with plenty of plain stone around it
+  const x0 = 92, ww = 72;
+  g.fillStyle = '#c4bcaa'; g.fillRect(x0 - 8, 30, ww + 16, 200);
+  glassFill(g, x0, 38, ww, 184, '#2b3a42');
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x0, 38, ww, 12); g.fillRect(x0, 38, 9, 184);
+  g.fillStyle = '#7a7c78'; g.fillRect(x0 + ww / 2 - 3, 46, 6, 176); g.fillRect(x0, 160, ww, 4);
+  g.fillStyle = '#d6cebc'; g.fillRect(x0 - 10, 222, ww + 20, 8);
+}
+function drawHauser(g, w, h) {
+  brickBond(g, w, h, '#a54a3b', '#87392d');
+  for (const x0 of [70, 140]) { // tall narrow casements with orange stone lintels and sills
+    g.fillStyle = '#c9653c'; g.fillRect(x0 - 10, 30, 66, 22); g.fillRect(x0 - 8, 214, 62, 12);
+    g.fillStyle = '#2e3439'; g.fillRect(x0, 52, 46, 162);
+    glassFill(g, x0 + 4, 56, 38, 154, '#3a4650');
+    g.fillStyle = '#2e3439'; g.fillRect(x0 + 21, 56, 4, 154);
+  }
+}
+function drawRibbonBrick(g, w, h, wall, mortar, louvers) {
+  // dark brown/purple brick with a horizontal concrete-framed ribbon window (Pound, Griswold)
+  brickBond(g, w, h, wall, mortar);
+  g.fillStyle = '#bdb7aa'; g.fillRect(0, 60, w, 14); g.fillRect(0, 168, w, 16);
+  glassFill(g, 0, 74, w, louvers ? 64 : 94, '#3b4752');
+  g.fillStyle = '#4b5156'; for (let x = 0; x < w; x += 64) g.fillRect(x, 74, 5, 94);
+  if (louvers) { g.fillStyle = '#c9c9c3'; g.fillRect(0, 138, w, 30); g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 140; y < 168; y += 5) g.fillRect(0, y, w, 1.5); }
+}
+function drawAustin(g, w, h) {
+  // coursed ashlar of alternating tall and short courses
+  g.fillStyle = '#8a4a3b'; g.fillRect(0, 0, w, h);
+  let y = 0, row = 0;
+  while (y < h) {
+    const ch = row % 2 ? 14 : 26;
+    for (let x = (row % 3) * 18 - 40; x < w; x += 44 + (row % 2) * 10) {
+      const v = (Math.random() - .5) * 30; g.fillStyle = `rgba(${v > 0 ? '255,200,180' : '40,0,0'},${Math.abs(v) / 255})`; g.fillRect(x + 2, y + 2, 42 + (row % 2) * 10, ch - 2);
+    }
+    g.fillStyle = '#6e3a2e'; g.fillRect(0, y, w, 2); y += ch; row++;
+  }
+  // round-arched window with buff voussoirs
+  const S = { trim: '#d8c9a4', glass: '#26303b', win: 'arch' };
+  g.fillStyle = '#d8c9a4'; g.beginPath(); g.arc(128, 106, 52, Math.PI, 0); g.lineTo(180, 108); g.lineTo(76, 108); g.fill();
+  drawWindow(g, S, 84, 60, 88, 150);
+}
+let bandTex = null;
+function getBandTex() {
+  return bandTex || (bandTex = {
+    checker: canvasTex(256, 64, (g, w, h) => { // Austin's red-and-buff checkerboard frieze
+      g.fillStyle = '#8a4a3b'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) if (((x + y) / 16) % 2) { g.fillStyle = '#d3c39d'; g.fillRect(x, y, 16, 16); }
+      g.fillStyle = 'rgba(0,0,0,.15)'; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 1);
+    }),
+    rustic: canvasTex(256, 64, (g, w, h) => { // buff rusticated base
+      g.fillStyle = '#c4b9a0'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) for (let x = ((y / 16) % 2) * 24 - 48; x < w; x += 48) {
+        const v = (Math.random() - .5) * 40; g.fillStyle = `rgba(${v > 0 ? '255,255,255' : '0,0,0'},${Math.abs(v) / 255})`; g.fillRect(x + 2, y + 2, 44, 12);
+        g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, y, 48, 2); g.fillRect(x, y, 2, 16);
+      }
+    }),
+  });
+}
+// Bands of a different material on particular buildings (from photos): [texture, y0, y1], negative = metres below the top
+const BANDS = { 'Austin Hall': [['rustic', 0, 2.8], ['checker', -3.4, -.9]] };
 function facade(style) {
   if (facadeTex[style]) return facadeTex[style];
   const S = FACADES[style] || FACADES.brick;
+  if (S.draw) return (facadeTex[style] = canvasTex(256, 256, S.draw));
   return (facadeTex[style] = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = S.wall; g.fillRect(0, 0, w, h);
     if (S.bricks) {
@@ -189,7 +270,7 @@ const MAT = {
   gold: M(0xd8ad44, { metalness: .85, roughness: .28 }), bronze: M(0x4a3b2a, { metalness: .6, roughness: .45 }),
   iron: M(0x1e1e1e, { roughness: .5, metalness: .4 }), darkwood: M(0x4d3322), brick: M(0x8c3b2b),
   blue: M(0x6fb1c8, { roughness: .5 }), dunsterRed: M(0xb43a2c, { roughness: .5 }), navy: M(0x2b4a6b, { roughness: .5 }),
-  rock: M(0x8a8478, { roughness: 1 }), limestone: M(0xe2d7bd, { roughness: .75 }),
+  rock: M(0x8a8478, { roughness: 1 }), limestone: M(0xdedbd3, { roughness: .75 }),
 };
 
 /* ---------------- geometry batches ---------------- */
@@ -388,7 +469,8 @@ function buildWorld(data) {
   const wallB = {}, storefront = new Batch(), roofFlat = new Batch(), roofPitch = new Batch(), trimB = new Batch();
   const ROOF_SLATE = c3(0x4f545c), ROOF_HOUSE = [0x4a4d52, 0x5b5148, 0x3f4548, 0x6a5f55, 0x4d5a52, 0x5c5f66].map(c3);
   const SHOPPY = new Set(['tan', 'cream', 'slate', 'shopbrick']);
-  const TRIM = { brick: 0xe4dccb, darkbrick: 0xd8cfbc, shopbrick: 0xd8cfbc, granite: 0xc8c3b7, limestone: 0xe6dcc3, limestone2: 0xd2c4a2, brownstone: 0xcdb48f, austin: 0xd6bf98, stucco: 0xf2ece0, tan: 0xefe7d6, cream: 0xf6f1e6, slate: 0xe8eaec, modernbrick: 0x6a6a6a };
+  const bandB = {};
+  const TRIM = { hauser: 0xc9653c, poundbrick: 0xbdb7aa, griswold: 0xbdb7aa, brick: 0xe4dccb, darkbrick: 0xd8cfbc, shopbrick: 0xd8cfbc, granite: 0xc8c3b7, limestone: 0xe2dfd7, limestone2: 0xd9d2c1, brownstone: 0xcdb48f, austin: 0xd8c9a4, stucco: 0xf2ece0, tan: 0xefe7d6, cream: 0xf6f1e6, slate: 0xe8eaec, modernbrick: 0x6a6a6a };
   const chimneys = [];
   for (const b of data.buildings) {
     const outer = toRing(b.p), holes = (b.h || []).map(toRing);
@@ -410,6 +492,10 @@ function buildWorld(data) {
       addWalls(trimB, outer, y1 - .55, y1 + .05, tc, true, .25, 1, .28);
       if (y1 > 12) addWalls(trimB, outer, 3.6, 3.85, tc, true, .25, 1, .06); // string course over the ground floor
     }
+    for (const [tex, a, z] of BANDS[b.n] || []) {
+      const ya = a < 0 ? y1 + a : a, yb = z < 0 ? y1 + z : z;
+      addWalls(bandB[tex] || (bandB[tex] = new Batch()), outer, ya, yb, WHITE, true, .25, 1 / (yb - ya), .07);
+    }
     const roofCol = b.s === 'clap' ? pick(ROOF_HOUSE) : (b.n === 'Weld Boathouse' ? c3(0xa24a30) : b.n?.startsWith('Memorial Hall') ? c3(0x6e4b4a) : jitter(ROOF_SLATE, .1));
     if (b.r && b.o) {
       addPitchedRoof(roofPitch, B, b.o, y1, b.rh, b.r, roofCol, col);
@@ -425,6 +511,7 @@ function buildWorld(data) {
   roofFlat.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }), { normalUp: true });
   roofPitch.mesh(new THREE.MeshStandardMaterial({ map: slateTex, vertexColors: true, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
   trimB.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
+  for (const [tex, B] of Object.entries(bandB)) B.mesh(new THREE.MeshStandardMaterial({ map: getBandTex()[tex], roughness: .9 }));
   // brick chimneys on the wooden houses
   if (chimneys.length) {
     const ch = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, 1, .9), new THREE.MeshStandardMaterial({ map: facade('brick'), roughness: .9 }), chimneys.length);
@@ -607,9 +694,12 @@ function portico(edge, o) {
   // screen wall of tall windows behind the columns
   if (o.screen) {
     const tex = canvasTex(128, 256, (g, w, h) => {
-      g.fillStyle = '#e8dfc8'; g.fillRect(0, 0, w, h);
-      glassFill(g, 16, 14, 96, 228, '#2c3946');
-      g.fillStyle = '#e8dfc8'; g.fillRect(62, 14, 4, 228); for (let y = 14; y < 242; y += 38) g.fillRect(16, y, 96, 4);
+      g.fillStyle = '#4a463e'; g.fillRect(0, 0, w, h);            // bronze frame
+      for (const [y, hh] of [[8, 70], [92, 70], [176, 72]]) {      // three tiers of tall panes
+        glassFill(g, 8, y, 112, hh, '#33424c');
+        g.fillStyle = '#4a463e'; for (const x of [44, 82]) g.fillRect(x, y, 4, hh); g.fillRect(8, y + hh * .62, 112, 3);
+      }
+      g.fillStyle = '#3a372f'; g.fillRect(8, 80, 112, 10); g.fillRect(8, 164, 112, 10); // spandrel panels
     });
     tex.repeat.set(n - 1, 1);
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(span, o.colH), new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }));
@@ -646,10 +736,15 @@ function portico(edge, o) {
     sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(0, o.pediment); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: depth + .6, bevelEnabled: false }); g.translate(0, 0, -(depth + .6) / 2);
     const m = new THREE.Mesh(g, mat); m.position.set(px, top + o.entab, pz); m.rotation.y = rot; m.castShadow = true; scene.add(m);
+    if (o.tympanumWindow) { // shuttered window in the pediment
+      const [wx, wz] = at(0, depth + .62), wy = top + o.entab + o.pediment * .42;
+      box(.9, 1.1, .06, M(0x26303b), wx, wy, wz, scene, rot);
+      for (const sv of [-1, 1]) box(.45, 1.1, .06, M(0x2f3a40), wx + ux * sv * .72, wy, wz + uz * sv * .72, scene, rot);
+    }
   }
 }
 // Austin Hall's entrance: a sandstone block pierced by three round arches.
-function austinArches(edge) { archPorch(edge, {}); }
+
 // A stone porch pierced by three round arches, standing against a facade line.
 function archPorch(edge, o) {
   const [ax, az, bx, bz, nx, nz] = edge, L = Math.hypot(bx - ax, bz - az);
@@ -675,8 +770,39 @@ function archPorch(edge, o) {
   }
   const outer = (W / 2 + gap + aw / 2) / 2, outerW = W / 2 - gap - aw / 2, inner = gap / 2, innerW = gap - aw;
   for (const [s, w] of [[-outer, outerW], [-inner, innerW], [inner, innerW], [outer, outerW]]) addOBB(mx + ux * s + nx * D / 2, mz + uz * s + nz * D / 2, Math.atan2(uz, ux), w, D); // piers
-  // a few steps up to the porch
-  box(W, .3, 1.2, sand, mx + nx * (D + .6), .15, mz + nz * (D + .6), scene, Math.atan2(-uz, ux));
+  const rot = Math.atan2(-uz, ux);
+  // steps up to the porch
+  const stepMat = M(o.steps ?? 0xd4bf98);
+  for (let k = 0; k < 3; k++) box(W + 1 - k * .4, .18 * (3 - k), .55, stepMat, mx + nx * (D + .3 + (2 - k) * .5), .09 * (3 - k), mz + nz * (D + .3 + (2 - k) * .5), scene, rot);
+  // clusters of short colonnettes carrying the arches (Austin)
+  if (o.colonnettes) {
+    const cm = M(0xe0d4b4);
+    for (const c of [-gap * 1.5, -gap * .5, gap * .5, gap * 1.5]) for (const d of [-.45, 0, .45]) {
+      const x = mx + ux * (c + d) + nx * (D + .25), z = mz + uz * (c + d) + nz * (D + .25);
+      cyl(.17, .19, spring - .6, cm, x, (spring - .6) / 2 + .3, z, 10);
+      box(.5, .45, .5, cm, x, spring - .1, z, scene, rot);
+    }
+  }
+  // checkerboard spandrel strip above the arches (Austin)
+  if (o.spandrel) {
+    const tex = getBandTex()[o.spandrel].clone(); tex.needsUpdate = true; tex.repeat.set(W / 4, 1);
+    const top = spring + aw / 2 + .8, hh = H - top - .4;
+    if (hh > .4) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(W - .6, hh), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 }));
+      pl.position.set(mx + nx * (D + .02), top + hh / 2, mz + nz * (D + .02)); pl.rotation.y = Math.atan2(nx, nz); scene.add(pl); }
+  }
+  // big framed window grid above the arches (Wasserstein)
+  if (o.grid) {
+    const gt = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#d6cebc'; g.fillRect(0, 0, w, h);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        glassFill(g, 10 + c * 61, 10 + r * 82, 52, 70, '#2f4048');
+        g.fillStyle = '#5d6361'; g.fillRect(10 + c * 61 + 24, 10 + r * 82, 3, 70);
+      }
+    });
+    const gh = o.grid.y1 - o.grid.y0, pl = new THREE.Mesh(new THREE.PlaneGeometry(o.grid.w, gh), new THREE.MeshStandardMaterial({ map: gt, roughness: .5 }));
+    pl.position.set(mx + nx * .12, o.grid.y0 + gh / 2, mz + nz * .12); pl.rotation.y = Math.atan2(nx, nz); scene.add(pl);
+    box(o.grid.w + 1, .5, 1, M(o.color ?? 0xe3dccb), mx + nx * .4, o.grid.y0 - .2, mz + nz * .4, scene, rot);
+  }
 }
 // Storefront signs: every named shop/restaurant/café in OSM, on the street-facing wall of its building.
 function buildSigns(signs) {
@@ -799,12 +925,16 @@ function buildOrnaments(data) {
     entab: 2.3, setOut: 2.6, order: 'ionic', mat: MAT.limestone, screen: true,
   });
   // Austin Hall: three Ohio-sandstone arches frame the entrance on the long south side.
-  if (F.austin) austinArches(F.austin);
+  if (F.austin) archPorch(F.austin, { W: 18, H: 8.6, D: 2.6, aw: 4.2, spring: 3.3, gap: 5.6, color: 0xd8caa6, trim: 0xe6dcc0,
+    colonnettes: true, steps: 0x8a4a3b, spandrel: 'checker' });
   // Gannett House: Greek Revival portico with a pediment.
-  if (F.gannett) portico(F.gannett, {
-    count: 4, span: 10.5, colH: 6.4, r: .38, podium: .6, podiumDepth: 4, steps: 2, stepsSpan: .4,
-    entab: 1.1, setOut: 3, order: 'ionic', mat: MAT.white, pediment: 2.6,
-  });
+  if (F.gannett) {
+    const [ax, az, bx, bz] = F.gannett, L = Math.hypot(bx - ax, bz - az);
+    portico(F.gannett, {
+      count: 4, span: L - 1.4, colH: 6.6, r: .34, podium: .5, podiumDepth: 3.2, steps: 2, stepsSpan: .3,
+      entab: .9, setOut: 2.5, order: 'doric', mat: MAT.white, pediment: 3.5, tympanumWindow: true,
+    });
+  }
   // Harvard Hall's cupola
   for (const [x, z, y] of F.cupolas || []) cupola(x, y, z, 1.1);
 
@@ -842,7 +972,11 @@ function buildOrnaments(data) {
   }
 
   // Wasserstein Hall: variegated limestone with arched entrance porches on Mass Ave (Robert A.M. Stern, 2011)
-  if (F.wasserstein) archPorch(F.wasserstein, { W: 15, H: 9, D: 2.6, aw: 3.6, spring: 4.2, gap: 4.6, color: 0xd9cbab, trim: 0xc4b48e });
+  if (F.wcc_arches) {
+    const [ax, az, bx, bz] = F.wcc_arches, L = Math.hypot(bx - ax, bz - az), k = Math.min(1, (L - .6) / 17);
+    archPorch(F.wcc_arches, { W: 17 * k, H: 7.6, D: 1.2, aw: 4.4 * k, spring: 3.4, gap: 5.5 * k, color: 0xe3dccb, trim: 0xd9d1bf,
+      steps: 0xcfc8b8, grid: { y0: 8.4, y1: 18.5, w: Math.min(13, L - 2) } });
+  }
   buildSigns(data.signs || []);
 
   // 9 Bowdoin Street marker

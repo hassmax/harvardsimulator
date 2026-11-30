@@ -56,5 +56,17 @@ Where OSM has no height for a building, the height is estimated from its type an
 ## Controls
 `WASD`/arrows move · `Shift` run · `Space` jump · `B` bike · `E` interact · `M` map · `Enter` chat · drag to look · scroll to zoom · `Esc` menu · `R` restart a run
 
+
+### Reference photos
+The Law School buildings were modelled from these Wikimedia Commons photos. The photos are not included in the game.
+
+- Langdell Hall: [1](https://commons.wikimedia.org/wiki/File:Langdell_Hall%2C_Harvard_Law_School%2C_Cambridge_MA.jpg), [2](https://commons.wikimedia.org/wiki/File:Langdell_Hall_-_Harvard_Law_School.JPG)
+- Austin Hall: [1](https://commons.wikimedia.org/wiki/File:Austin_Hall_arches_-_Harvard_University.jpg), [2](https://commons.wikimedia.org/wiki/File:Austin_Hall_exterior_side.jpg)
+- Wasserstein Hall: [1](https://commons.wikimedia.org/wiki/File:Wasserstein_Hall.JPG), [2](https://commons.wikimedia.org/wiki/File:Wasserstein_Hall_Harvard.jpg), [3](https://commons.wikimedia.org/wiki/File:Wasserstein_Hall_-_Harvard_Law_School_%2854940853041%29.jpg)
+- Gannett House: [1](https://commons.wikimedia.org/wiki/File:Gannett_House_of_Harvard_Law_School.jpg)
+- Pound Hall: [1](https://commons.wikimedia.org/wiki/File:Pound_Hall_Harvard_Law_School_Cambridge_050426.jpg)
+- Hauser Hall: [1](https://commons.wikimedia.org/wiki/File:Hauser_Hall_at_Harvard_Law_School.jpg)
+- Griswold Hall: [1](https://commons.wikimedia.org/wiki/File:Griswold_Hall%2C_Harvard_Law_School._Cambridge%2C_Massachusetts.jpg)
+
 ## Credits
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
