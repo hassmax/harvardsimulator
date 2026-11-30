@@ -28,10 +28,11 @@
     <div class="field">Speedruns</div>
     <div id="runs" class="modes runs"></div>
     <p id="bestLine" class="best"></p>
+    <p id="onlineLine" class="best"></p>
     <div class="controls">
       <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
       <span><kbd>B</kbd> bike</span><span><kbd>E</kbd> interact</span><span><kbd>M</kbd> map / travel</span>
-      <span><kbd>Drag</kbd> camera</span><span><kbd>Scroll</kbd> zoom</span>
+      <span><kbd>Drag</kbd> camera</span><span><kbd>Scroll</kbd> zoom</span><span><kbd>Enter</kbd> chat</span>
     </div>
   </div>
 </div>
@@ -47,13 +48,20 @@
   </div>
   <div id="card" class="hidden"><b id="cardTitle"></b><span id="cardText"></span></div>
   <div id="toast"></div>
-  <div id="hint">WASD move · Shift run · Space jump · B bike · E interact · M map · Esc menu</div>
+  <div id="hint">WASD move · Shift run · Space jump · B bike · E interact · M map · Enter chat · Esc menu</div>
   <div id="speed"></div>
   <div id="street"></div>
+  <div id="online" title="Players on campus right now">● connecting…</div>
+  <div id="chat">
+    <div id="chatLog"></div>
+    <form id="chatForm" class="hidden" autocomplete="off"><input id="chatInput" maxlength="200" placeholder="Say something… (Enter to send, Esc to close)"></form>
+    <div id="chatHint">Press <kbd>Enter</kbd> to chat</div>
+  </div>
   <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   <div id="touch">
     <div id="stick"><div id="knob"></div></div>
     <div class="tbtns">
+      <button data-k="Enter">💬</button>
       <button data-k="KeyE">E</button>
       <button data-k="KeyB">🚲</button>
       <button data-k="Space">⤒</button>

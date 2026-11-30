@@ -1007,7 +1007,8 @@ const keys = new Set();
 let paused = true, gameStarted = false, worldReady = false;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if ($('#chat').classList.contains('open')) { if (e.key === 'Escape') closeChat(); else $('#chatInput').focus(); return; }
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'NumpadEnter'].includes(e.code)) e.preventDefault(); // (Enter must not also submit the chat box it opens)
   if (!keys.has(e.code)) onPress(e.code);
   keys.add(e.code);
 });
@@ -1021,6 +1022,7 @@ function onPress(code) {
   }
   if (code === 'KeyM' && gameStarted && $('#start').classList.contains('hidden') && $('#pause').classList.contains('hidden') && $('#finish').classList.contains('hidden')) return toggleMap();
   if (paused) return;
+  if (code === 'Enter' || code === 'NumpadEnter') return openChat();
   if (code === 'KeyB') toggleBike();
   if (code === 'KeyE') interact();
   if (code === 'KeyR' && run.active) startRun(run.id);
@@ -1405,6 +1407,11 @@ function update(dt) {
 function updateTags() {
   placeTag(nameTag, P.x, P.y + 2.35, P.z, 60);
   LANDMARKS.forEach((l, i) => placeTag(lmTags[i], l.x, l.ly, l.z, 170));
+  for (const r of remotes.values()) {
+    placeTag(r.tag, r.cur.x, r.cur.y + 2.35, r.cur.z, 120);
+    if (r.bubble) placeTag(r.bubble, r.cur.x, r.cur.y + 2.9, r.cur.z, 80);
+  }
+  if (myBubble) placeTag(myBubble, P.x, P.y + 2.9, P.z, 80);
 }
 function loop() {
   requestAnimationFrame(loop);
@@ -1415,6 +1422,7 @@ function loop() {
     camera.position.set(40 + Math.cos(t) * 260, 120, -40 + Math.sin(t) * 260); camera.lookAt(30, 0, -60);
     sun.position.set(SUN_OFF.x, SUN_OFF.y, SUN_OFF.z); sun.target.position.set(0, 0, 0);
   }
+  netTick(dt);
   if (gameStarted) updateTags();
   renderer.render(scene, camera);
   if (gameStarted && !paused) drawMinimap();
@@ -1456,6 +1464,8 @@ function begin(mode) {
   } else startRun(mode);
   camera.position.set(P.x - Math.sin(P.facing) * 9, P.y + 4, P.z - Math.cos(P.facing) * 9);
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch { /* ignore */ }
+  announce();
+  if (first) chatLine(null, NET.ok ? 'Everyone who opens this link is on the same campus. Press Enter to chat.' : 'Multiplayer is offline right now; you can still explore.');
 }
 function togglePause(force) {
   const el = $('#pause'); const show = force ?? el.classList.contains('hidden');
@@ -1470,10 +1480,149 @@ $('#finishFree').onclick = () => { $('#finish').classList.add('hidden'); paused 
 $('#closeMap').onclick = () => toggleMap(false);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
+
+/* ---------------- multiplayer + chat ----------------
+   Everyone who opens the page joins the same room. Browsers connect to each other directly
+   (WebRTC, via Trystero); public Nostr relays are only used so peers can find each other.
+   There is no server, so there is no persistence or moderation: chat is ephemeral. */
+const TRYSTERO_URL = 'https://cdn.jsdelivr.net/npm/trystero@0.25.4/+esm';
+const NET = { room: null, act: {}, ok: false, lastSent: 0, lastBeat: 0, sent: '' };
+const remotes = new Map();
+let myBubble = null, myBubbleTimer = 0;
+const cleanName = n => String(n || 'Freshman').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 18) || 'Freshman';
+function profile() { return { n: cleanName(settings.name), c: SWEATERS[settings.sweater] ? settings.sweater : 'Crimson', p: gameStarted ? 1 : 0 }; }
+function updateOnline() {
+  const n = remotes.size + 1, el = $('#online');
+  el.textContent = NET.ok ? `● ${n} on campus` : '● offline';
+  el.classList.toggle('live', NET.ok);
+  $('#onlineLine').textContent = NET.ok ? (remotes.size ? `${remotes.size} other ${remotes.size === 1 ? 'person is' : 'people are'} on campus right now.` : 'You\'re the only one on campus right now. Share the link!') : '';
+}
+function getRemote(id) {
+  let r = remotes.get(id);
+  if (!r) {
+    const person = makePerson(SWEATERS.Crimson, { logo: true });
+    scene.add(person.g);
+    const b = bike.clone(); b.visible = false; scene.add(b);
+    const tag = document.createElement('div'); tag.className = 'tag peer'; tag.style.display = 'none'; document.body.appendChild(tag);
+    r = { id, p: person, bike: b, tag, bubble: null, bubbleT: 0, name: 'Freshman', sweater: 'Crimson', cur: { x: 0, y: -100, z: 0, f: 0 }, tgt: null, speed: 0, biking: false, swim: false, phase: 0, seen: performance.now(), known: false };
+    remotes.set(id, r); updateOnline();
+  }
+  return r;
+}
+function applyProfile(r, d) {
+  const n = cleanName(d.n), c = SWEATERS[d.c] ? d.c : 'Crimson';
+  if (!r.known && d.p) { r.known = true; chatLine(null, `${n} arrived on campus.`); }
+  r.name = n; r.tag.textContent = n;
+  if (c !== r.sweater) {
+    r.sweater = c; r.p.sweaterMat.color.setHex(SWEATERS[c]);
+    r.p.torsoMats[4].map?.dispose(); r.p.torsoMats[4].map = hTex(SWEATERS[c]); r.p.torsoMats[4].needsUpdate = true;
+  }
+}
+function removeRemote(id) {
+  const r = remotes.get(id); if (!r) return;
+  scene.remove(r.p.g); scene.remove(r.bike); r.tag.remove(); r.bubble?.remove();
+  remotes.delete(id); updateOnline();
+  if (r.known) chatLine(null, `${r.name} left.`);
+}
+async function startNet() {
+  try {
+    const { joinRoom } = await import(TRYSTERO_URL);
+    const room = joinRoom({ appId: 'hassmax-harvard-simulator-v1' }, 'campus');
+    NET.room = room; NET.ok = true;
+    for (const k of ['state', 'hello', 'chat']) NET.act[k] = room.makeAction(k);
+    NET.act.hello.onMessage = (d, { peerId }) => { if (d && typeof d === 'object') { const r = getRemote(peerId); r.seen = performance.now(); applyProfile(r, d); } };
+    NET.act.state.onMessage = (d, { peerId }) => {
+      if (!Array.isArray(d) || d.length < 7 || !d.slice(0, 5).every(Number.isFinite)) return;
+      const r = getRemote(peerId);
+      const [x, y, z, f, sp, flags, sw, nm] = d;
+      if (!r.known || (typeof nm === 'string' && cleanName(nm) !== r.name)) applyProfile(r, { n: typeof nm === 'string' ? nm : r.name, c: SWEATERS[sw] ? sw : r.sweater, p: 1 });
+      r.tgt = { x, y, z, f }; r.speed = sp; r.biking = !!(flags & 1); r.swim = !!(flags & 2); r.seen = performance.now();
+      if (r.cur.y < -50) Object.assign(r.cur, r.tgt);
+      if (typeof sw === 'string' && SWEATERS[sw] && sw !== r.sweater) applyProfile(r, { n: r.name, c: sw });
+    };
+    NET.act.chat.onMessage = (d, { peerId }) => {
+      if (!d || typeof d.t !== 'string') return;
+      const r = getRemote(peerId); if (d.n) applyProfile(r, { n: d.n, c: r.sweater });
+      const text = d.t.slice(0, 200); chatLine(r.name, text);
+      showBubble(r, text);
+    };
+    room.onPeerJoin = id => { getRemote(id); NET.act.hello.send(profile(), { target: id }); NET.sent = ''; };
+    room.onPeerLeave = id => removeRemote(id);
+    addEventListener('pagehide', () => { try { room.leave(); } catch { /* ignore */ } });
+    updateOnline();
+  } catch (err) {
+    console.warn('Multiplayer unavailable:', err);
+    NET.ok = false; updateOnline();
+  }
+}
+function announce() { if (NET.ok) NET.act.hello.send(profile()).catch(() => {}); }
+function netTick(dt) {
+  const now = performance.now();
+  // send our state ~10x a second while moving, and a heartbeat every 2 s
+  if (NET.ok && !gameStarted && now - NET.lastBeat > 3000) { NET.act.hello.send(profile()).catch(() => {}); NET.lastBeat = now; }
+  if (NET.ok && gameStarted && now - NET.lastSent > 100) {
+    const msg = [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.facing.toFixed(3), +P.speed.toFixed(2), (P.biking ? 1 : 0) | (P.swimming ? 2 : 0), settings.sweater, cleanName(settings.name)];
+    const key = msg.join(',');
+    if (key !== NET.sent || now - NET.lastBeat > 2000) {
+      NET.act.state.send(msg).catch(() => {}); NET.sent = key; NET.lastBeat = now;
+    }
+    NET.lastSent = now;
+  }
+  for (const r of remotes.values()) {
+    if (now - r.seen > 45000) { removeRemote(r.id); continue; }
+    r.p.g.visible = !!r.tgt; r.tag.hidden = !r.tgt;
+    if (!r.tgt) continue;
+    const k = 1 - Math.pow(.0005, dt), c = r.cur, t = r.tgt;
+    if (Math.hypot(t.x - c.x, t.z - c.z) > 40) Object.assign(c, t); // teleported
+    c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k; c.z += (t.z - c.z) * k;
+    c.f += ((((t.f - c.f) + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * k;
+    r.phase += dt * (r.biking ? r.speed * 1.1 : r.speed * 2.1);
+    r.p.g.position.set(c.x, c.y + (r.biking ? .42 : 0), c.z); r.p.g.rotation.y = c.f;
+    animatePerson(r.p, r.phase, r.swim ? .6 : r.biking ? 0 : Math.min(1, r.speed / 4) * .7, r.biking);
+    r.bike.visible = r.biking; if (r.biking) { r.bike.position.set(c.x, c.y, c.z); r.bike.rotation.y = c.f; }
+    if (r.bubble && now > r.bubbleT) { r.bubble.remove(); r.bubble = null; }
+  }
+  if (myBubble && now > myBubbleTimer) { myBubble.remove(); myBubble = null; }
+}
+function makeBubble(text) { const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text; b.style.display = 'none'; document.body.appendChild(b); return b; }
+function showBubble(r, text) { r.bubble?.remove(); r.bubble = makeBubble(text); r.bubbleT = performance.now() + 7000; }
+function chatLine(name, text) {
+  const log = $('#chatLog'), el = document.createElement('div');
+  el.className = 'msg' + (name ? '' : ' sys');
+  if (name) { const b = document.createElement('b'); b.textContent = name; el.appendChild(b); }
+  el.appendChild(document.createTextNode(text));
+  log.appendChild(el);
+  while (log.children.length > 60) log.firstChild.remove();
+  log.scrollTop = log.scrollHeight;
+  setTimeout(() => el.classList.add('old'), 12000);
+}
+function openChat() {
+  if (!gameStarted) return;
+  keys.clear();
+  $('#chat').classList.add('open'); $('#chatForm').classList.remove('hidden');
+  const i = $('#chatInput'); i.value = ''; i.focus();
+}
+function closeChat() {
+  $('#chat').classList.remove('open'); $('#chatForm').classList.add('hidden'); $('#chatInput').blur();
+}
+$('#chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#chatInput').value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
+  if (text) {
+    chatLine(cleanName(settings.name), text);
+    myBubble?.remove(); myBubble = makeBubble(text); myBubbleTimer = performance.now() + 7000;
+    if (NET.ok) NET.act.chat.send({ n: cleanName(settings.name), t: text }).catch(() => {});
+    else chatLine(null, 'Offline: multiplayer could not connect, so nobody else can see this.');
+  }
+  closeChat();
+});
+$('#chatInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeChat(); } });
+
 /* ---------------- boot ---------------- */
 buildMenu();
 setSweater(settings.sweater);
 loop();
+startNet();
 (async () => {
   try {
     const data = await (await fetch('data/campus.json')).json();

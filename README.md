@@ -11,6 +11,14 @@ Harvard and its neighbourhood in your browser, at real-world scale. The map is g
 - Open the campus map (`M`) and click a landmark to fast-travel there.
 - The HUD shows your current street name and neighbourhood.
 - Touch controls work on phones.
+- **Multiplayer and chat:** everyone who opens the link shares the same campus. You see other players walking, biking and swimming, with name tags. Press `Enter` to chat; messages appear in the chat log and as speech bubbles.
+
+### How multiplayer works
+There is no game server. Browsers connect to each other directly over WebRTC using [Trystero](https://github.com/dmotz/trystero), loaded from jsDelivr. Public Nostr relays are only used so players can find each other. Because of that:
+- Chat is not stored anywhere and there's no moderation. Messages exist only in the browsers that are open at the time.
+- Each player connects directly to every other player, so it's best for small groups (roughly up to 20 people at once).
+- As with any WebRTC app, peers can see each other's IP addresses.
+- Some strict corporate or school networks block WebRTC. On those networks the game still works, but in single-player mode.
 
 ## Run it
 It's a static site with no build step:
@@ -32,7 +40,7 @@ python3 tools/build_campus.py   # processes it → data/campus.json (what the ga
 Where OSM has no height for a building, the height is estimated from its type and footprint. The House tower positions and some façade materials are approximations.
 
 ## Controls
-`WASD`/arrows move · `Shift` run · `Space` jump · `B` bike · `E` interact · `M` map · drag to look · scroll to zoom · `Esc` menu · `R` restart a run
+`WASD`/arrows move · `Shift` run · `Space` jump · `B` bike · `E` interact · `M` map · `Enter` chat · drag to look · scroll to zoom · `Esc` menu · `R` restart a run
 
 ## Credits
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
