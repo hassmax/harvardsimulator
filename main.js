@@ -75,6 +75,8 @@ const FACADES = {
   // Austin Hall: coursed red-brown Longmeadow sandstone, buff Ohio-sandstone trim (checker band and base are added as bands)
   austin:      { draw: drawAustin, full: true },
   austinwing:  { draw: drawAustinWing, full: true },
+  hemenway:    { draw: drawHemenway, full: true },
+  hastings:    { draw: drawHastings },
   stucco:      { wall: '#ece3cc', trim: '#ffffff', glass: '#2a3742', win: 'one', lintel: '#d9cfb6' },
   tan:         { wall: '#c9a77c', trim: '#f4efe6', glass: '#26303b', win: 'one', lintel: '#b08d62' },
   cream:       { wall: '#e8dcc0', trim: '#ffffff', glass: '#26303b', win: 'one', lintel: '#cfc2a3' },
@@ -227,6 +229,35 @@ function drawPound(g, w, h) {
   g.fillStyle = '#9aa0a3'; g.fillRect(x0, 168, ww, 28); g.fillStyle = 'rgba(0,0,0,.3)'; for (let y = 171; y < 196; y += 5) g.fillRect(x0, y, ww, 1.5);
   g.fillStyle = '#5b6266'; g.fillRect(x0 + ww / 2 - 2, 48, 4, 120); g.fillRect(x0, 48, 4, 148); g.fillRect(x0 + ww - 4, 48, 4, 148);
   g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 - 14, 48, ww + 28, 4);
+}
+// Hemenway Gym (photo): plain red brick box, small ground-floor windows, stone string course,
+// tall many-paned windows on the upper floor, white cornice (12 m wall, canvas 256x512)
+function drawHemenway(g, w, h) {
+  const Y = m => h * (1 - m / 12);
+  brickBond(g, w, h, '#8e3d2f', '#743124', 7, 18);
+  g.fillStyle = '#b8ad9a'; g.fillRect(0, Y(.6), w, h - Y(.6));
+  g.fillStyle = '#d8d0bd'; g.fillRect(0, Y(5.6), w, Y(5.3) - Y(5.6));
+  g.fillStyle = '#ece6da'; g.fillRect(0, Y(12), w, Y(11.5) - Y(12)); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, Y(11.5), w, 3);
+  const pane = (x, y0, y1, ww, cols, rows) => {
+    g.fillStyle = '#f2efe8'; g.fillRect(x - 5, Y(y1) - 5, ww + 10, Y(y0) - Y(y1) + 10);
+    glassFill(g, x, Y(y1), ww, Y(y0) - Y(y1), '#26303b');
+    g.fillStyle = '#f2efe8';
+    for (let c = 1; c < cols; c++) g.fillRect(x + ww * c / cols - 1.5, Y(y1), 3, Y(y0) - Y(y1));
+    for (let r = 1; r < rows; r++) g.fillRect(x, Y(y1) + (Y(y0) - Y(y1)) * r / rows - 1.5, ww, 3);
+  };
+  pane(110, 1.4, 3.1, 38, 2, 3);       // small ground-floor window
+  pane(82, 6.1, 10.5, 92, 3, 5);       // tall upper window
+}
+// Hastings Hall (photos): warm orange-red brick with brownstone belt courses, windows in pairs under stone lintels
+function drawHastings(g, w, h) {
+  brickBond(g, w, h, '#c07454', '#a9634a', 7, 18);
+  g.fillStyle = '#8e5640'; g.fillRect(0, 238, w, 18); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 238, w, 2);
+  for (const x of [58, 140]) {
+    g.fillStyle = '#7d4a39'; g.fillRect(x - 8, 40, 74, 14); g.fillRect(x - 6, 204, 70, 9);
+    g.fillStyle = '#2b2f2a'; g.fillRect(x, 54, 58, 150);
+    glassFill(g, x + 5, 58, 48, 142, '#2a343c');
+    g.fillStyle = '#2b2f2a'; g.fillRect(x + 5, 126, 48, 5);
+  }
 }
 let bandTex = null;
 function getBandTex() {
@@ -531,7 +562,7 @@ function buildWorld(data) {
   const ROOF_SLATE = c3(0x4f545c), ROOF_HOUSE = [0x4a4d52, 0x5b5148, 0x3f4548, 0x6a5f55, 0x4d5a52, 0x5c5f66].map(c3);
   const SHOPPY = new Set(['tan', 'cream', 'slate', 'shopbrick']);
   const bandB = {};
-  const TRIM = { hauser: 0xc9653c, poundbrick: 0xbdb7aa, griswold: 0xbdb7aa, brick: 0xe4dccb, darkbrick: 0xd8cfbc, shopbrick: 0xd8cfbc, granite: 0xc8c3b7, limestone: 0xe2dfd7, limestone2: 0xd9d2c1, brownstone: 0xcdb48f, austin: 0xd8c9a4, stucco: 0xf2ece0, tan: 0xefe7d6, cream: 0xf6f1e6, slate: 0xe8eaec, modernbrick: 0x6a6a6a };
+  const TRIM = { hemenway: 0xd8d0bd, hastings: 0x7d4a39, hauser: 0xc9653c, poundbrick: 0xbdb7aa, griswold: 0xbdb7aa, brick: 0xe4dccb, darkbrick: 0xd8cfbc, shopbrick: 0xd8cfbc, granite: 0xc8c3b7, limestone: 0xe2dfd7, limestone2: 0xd9d2c1, brownstone: 0xcdb48f, austin: 0xd8c9a4, stucco: 0xf2ece0, tan: 0xefe7d6, cream: 0xf6f1e6, slate: 0xe8eaec, modernbrick: 0x6a6a6a };
   const chimneys = [];
   for (const b of data.buildings) {
     const outer = toRing(b.p), holes = (b.h || []).map(toRing);
@@ -558,7 +589,8 @@ function buildWorld(data) {
       addWalls(bandB[tex] || (bandB[tex] = new Batch()), outer, ya, yb, WHITE, true, .25, 1 / (yb - ya), .07);
     }
     const roofCol = b.s === 'clap' ? pick(ROOF_HOUSE) : (b.n === 'Weld Boathouse' ? c3(0xa24a30) : b.n?.startsWith('Memorial Hall') ? c3(0x6e4b4a) : jitter(ROOF_SLATE, .1));
-    if (b.r && b.o) {
+    if (b.r === 's') skeletonRoof(outer, holes, y1, b.rh, roofCol);
+    else if (b.r && b.o) {
       addPitchedRoof(roofPitch, B, b.o, y1, b.rh, b.r, roofCol, col);
       if (style === 'clap' && b.o[2] > 6) chimneys.push([b.o, y1, b.rh, rnd()]);
     } else { addCap(roofFlat, outer, holes, y1, jitter(c3(0x7c7b78), .15)); if (style !== 'clap' && y1 > 7) addWalls(B, outer, y1, y1 + .7, col, true, .25, vS); }
@@ -605,6 +637,17 @@ function buildWorld(data) {
   buildShells();
 }
 
+// A roof that rises from every wall at the same pitch, for footprints that aren't rectangles:
+// an extrusion whose top bevel shrinks the outline inward as it climbs.
+function skeletonRoof(outer, holes, y, rh, col) {
+  const shape = new THREE.Shape(outer.map(p => new THREE.Vector2(p[0], -p[1])));
+  for (const hl of holes) shape.holes.push(new THREE.Path(hl.map(p => new THREE.Vector2(p[0], -p[1]))));
+  const inset = Math.min(6.2, rh * .9);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: .01, bevelEnabled: true, bevelThickness: rh, bevelSize: inset, bevelOffset: -inset, bevelSegments: 1, curveSegments: 1 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, y, 0);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, map: slateTex, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
+  m.castShadow = m.receiveShadow = true; scene.add(m);
+}
 function offsetLine(pts, d) {
   return pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
@@ -1057,8 +1100,42 @@ function buildOrnaments(data) {
       entab: .9, setOut: 2.5, order: 'doric', mat: MAT.white, pediment: 3.5, tympanumWindow: true,
     });
   }
-  // Harvard Hall's cupola
-  for (const [x, z, y] of F.cupolas || []) cupola(x, y, z, 1.1);
+  // Hastings Hall: big brick gables with copper-trimmed rakes and tall chimneys (photos)
+  const hgab = F.hastings_gables || [];
+  hgab.forEach(([mx, mz, nx, nz, len], i) => {
+    const wall = 15, gw = Math.min(11, len * .42), gh = 8.2, r = Math.atan2(nx, nz);
+    const grp = new THREE.Group(); grp.position.set(mx + nx * .06, wall, mz + nz * .06); grp.rotation.y = r; scene.add(grp);
+    const tri = new THREE.Shape(); tri.moveTo(-gw / 2, 0); tri.lineTo(gw / 2, 0); tri.lineTo(0, gh); tri.closePath();
+    const tg = new THREE.ShapeGeometry(tri);
+    const uv = tg.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) + gw / 2) / 4, uv.getY(k) / 3.75); // UVs are in metres: 4 m x 3.75 m tiles
+    const face = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ map: facade('hastings'), roughness: .9, side: THREE.DoubleSide }));
+    face.castShadow = true; grp.add(face);
+    // the gable's own roof running back into the main roof
+    const prism = new THREE.Shape(); prism.moveTo(-gw / 2 - .5, -.2); prism.lineTo(gw / 2 + .5, -.2); prism.lineTo(0, gh + .4); prism.closePath();
+    const pg = new THREE.ExtrudeGeometry(prism, { depth: 9, bevelEnabled: false }); pg.translate(0, 0, -9.1);
+    const pm = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: 0x555a60, map: slateTex, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
+    pm.castShadow = true; grp.add(pm);
+    const rake = Math.hypot(gw / 2 + .5, gh + .6), ang = Math.atan2(gh + .6, gw / 2 + .5);
+    for (const sgn of [-1, 1]) { // copper coping along the rakes
+      const c = box(rake, .25, .7, M(0x5e9e8a), sgn * (gw / 4 + .25), (gh + .2) / 2, .1, grp); c.rotation.z = -sgn * ang;
+    }
+    if (i % 2 === 0) { // tall chimney rising behind the gable
+      box(1.5, gh + 4.5, 1.5, M(0x9a5440), gw / 2 - .4, (gh + 4.5) / 2, -5, grp);
+      box(1.9, .4, 1.9, M(0x7d4a39), gw / 2 - .4, gh + 4.6, -5, grp);
+    }
+  });
+
+  // Harvard Hall's round cupola, and Hemenway's square louvered one with a pyramid cap and weathervane (photo)
+  (F.cupolas || []).forEach(([x, z, y], i) => {
+    if (i === 0) return cupola(x, y, z, 1.1);
+    box(3, 1.4, 3, MAT.white, x, y + .7, z);
+    box(2.6, 2.8, 2.6, MAT.white, x, y + 2.8, z);
+    for (const [dx, dz] of [[1.31, 0], [-1.31, 0], [0, 1.31], [0, -1.31]]) box(dx ? .04 : 1.5, 1.9, dx ? 1.5 : .04, M(0x2a2f33), x + dx, y + 2.8, z + dz);
+    box(3.1, .35, 3.1, MAT.white, x, y + 4.35, z);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.6, 4), MAT.white); cap.rotation.y = Math.PI / 4; cap.position.set(x, y + 5.3, z); cap.castShadow = true; scene.add(cap);
+    cyl(.05, .05, 1.6, MAT.iron, x, y + 6.7, z, 6);
+    box(.9, .08, .05, MAT.iron, x, y + 7.2, z);
+  });
 
   // River House towers
   for (const [name, x, z] of F.towers || []) {

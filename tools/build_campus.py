@@ -89,7 +89,7 @@ def num(v):
 STYLE_BY_NAME = {
     "University Hall": "granite", "Langdell Hall": "limestone",
     "Wasserstein Hall": "limestone2", "Caspersen Student Center": "limestone2", "Clinical Wing": "limestone2", "Hauser Hall": "hauser",
-    "Griswold Hall": "griswold", "Hastings Building": "darkbrick", "Areeda Hall": "brick", "Lewis International Law Center": "brick", "Hemenway Gym": "brick",
+    "Griswold Hall": "griswold", "Hastings Building": "hastings", "Hemenway Gym": "hemenway", "Areeda Hall": "brick", "Lewis International Law Center": "brick",
     "Austin Hall": "austin", "Wadsworth House": "clap",
     "Pound Hall": "poundbrick", "Gund Hall": "concrete", "Carpenter Center": "concrete",
     "Harvard Science Center": "modern", "Smith Campus Center": "concrete", "William James Hall": "modern",
@@ -108,7 +108,7 @@ STYLE_BY_NAME = {
 HEIGHT_BY_NAME = {  # metres to top of walls, where OSM has none or it is clearly off
     # (from photos) Wasserstein is five storeys plus a glass penthouse, taller than OSM's 4 levels
     "Wasserstein Hall": 21, "Caspersen Student Center": 17, "Clinical Wing": 17,
-    "Hemenway Gym": 11, "Hastings Building": 15,
+    "Hemenway Gym": 12, "Hastings Building": 15,
     "Widener Library": 24, "Memorial Church": 14, "Memorial Hall": 17, "Harvard Science Center": 22,
     "Langdell Hall": 21, "Austin Hall": 13, "Sever Hall": 13, "University Hall": 13, "Massachusetts Hall": 11,
     "Holden Chapel": 9, "Weld Boathouse": 8, "Lowell House": 15, "Dunster House": 15, "Eliot House": 16,
@@ -120,9 +120,9 @@ ROOF_BY_NAME = {"Memorial Church": ("gabled", 7), "Memorial Hall": ("gabled", 11
                 "Austin Hall": ("hipped", 9), "Massachusetts Hall": ("gabled", 5), "Holden Chapel": ("gabled", 4),
                 "Weld Boathouse": ("hipped", 4), "Langdell Hall": ("flat", 0),
                 "Weld Hall": ("hipped", 5), "Grays Hall": ("hipped", 5), "Harvard Hall": ("gabled", 6), "Gannett House": ("gabled", 3.5),
-                "Holworthy Hall": ("gabled", 5), "Hemenway Gym": ("gabled", 7), "Hastings Building": ("hipped", 7), "Hollis Hall": ("gabled", 5), "Stoughton Hall": ("gabled", 5)}
+                "Holworthy Hall": ("gabled", 5), "Hemenway Gym": ("hipped", 3), "Hastings Building": ("skeleton", 7), "Hollis Hall": ("gabled", 5), "Stoughton Hall": ("gabled", 5)}
 COLOR_BY_NAME = {"Gannett House": "#f6f3ea", "Wadsworth House": "#e9c96b"}
-ROOF_MAP = {"gabled": "gabled", "gambrel": "gabled", "quadruple_saltbox": "gabled", "half-hipped": "hipped", "saltbox": "gabled",
+ROOF_MAP = {"skeleton": "skeleton", "gabled": "gabled", "gambrel": "gabled", "quadruple_saltbox": "gabled", "half-hipped": "hipped", "saltbox": "gabled",
             "hipped": "hipped", "pyramidal": "hipped", "mansard": "hipped", "round": "hipped", "dome": "hipped",
             "skillion": "flat", "flat": "flat", "many": "flat"}
 HOUSE_TYPES = {"detached", "house", "semidetached_house", "terrace", "residential", "bungalow"}
@@ -491,10 +491,13 @@ if "Wasserstein Hall" in bpolys:
             b = poly_json(orient(q.simplify(0.3), 1.0)); b.update({"y": 25, "m": 21, "s": "glass"}); buildings.append(b)
 if "Harvard Hall" in bpolys:
     c = bpolys["Harvard Hall"].centroid; features["cupolas"] = [[r1(c.x), r1(c.y), 12 + 6 * 0.75]]
-if "Hemenway Gym" in bpolys:
-    ob, _ = obb(bpolys["Hemenway Gym"]); cx, cz, L, Wd, a = ob; ux, uz = math.cos(a), math.sin(a)
-    if uz < 0: ux, uz = -ux, -uz
-    features.setdefault("cupolas", []).append([r1(cx + ux * (L / 2 - 5)), r1(cz + uz * (L / 2 - 5)), 11 + 7 * 0.8])
+if "Hemenway Gym" in bpolys:  # white cupola centred on the low hipped roof (photo)
+    c = bpolys["Hemenway Gym"].centroid
+    features.setdefault("cupolas", []).append([r1(c.x), r1(c.y), 12 + 3 - .4])
+if "Hastings Building" in bpolys:  # big front-facing gables on its long outer walls (photos)
+    hp = orient(bpolys["Hastings Building"], 1.0)
+    features["hastings_gables"] = [[r1((e[0] + e[2]) / 2), r1((e[1] + e[3]) / 2), round(e[5], 3), round(e[6], 3), r1(e[4])]
+                                   for e in outward_edges(hp) if e[4] > 16]
 jg = node_pos("Johnston Gate")
 if jg: features["johnston"] = [r1(jg[0]), r1(jg[1])]
 
