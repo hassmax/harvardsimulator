@@ -87,8 +87,10 @@ def num(v):
 
 # ---------------------------------------------------------------- buildings
 STYLE_BY_NAME = {
-    "University Hall": "granite", "Langdell Hall": "limestone", "Austin Hall": "brownstone",
-    "Wasserstein Hall": "glass", "Caspersen Student Center": "glass", "Hauser Hall": "brick",
+    "University Hall": "granite", "Langdell Hall": "limestone",
+    "Wasserstein Hall": "limestone2", "Caspersen Student Center": "limestone2", "Clinical Wing": "limestone2", "Hauser Hall": "brick",
+    "Griswold Hall": "modernbrick", "Areeda Hall": "brick", "Lewis International Law Center": "brick", "Hemenway Gym": "brick",
+    "Austin Hall": "austin", "Wadsworth House": "clap",
     "Pound Hall": "concrete", "Gund Hall": "concrete", "Carpenter Center": "concrete",
     "Harvard Science Center": "modern", "Smith Campus Center": "concrete", "William James Hall": "modern",
     "Laboratory for Integrated Science and Engineering": "glass", "Tata Hall": "glass",
@@ -108,12 +110,15 @@ HEIGHT_BY_NAME = {  # metres to top of walls, where OSM has none or it is clearl
     "Langdell Hall": 21, "Austin Hall": 13, "Sever Hall": 13, "University Hall": 13, "Massachusetts Hall": 11,
     "Holden Chapel": 9, "Weld Boathouse": 8, "Lowell House": 15, "Dunster House": 15, "Eliot House": 16,
     "Mather House Tower": 64, "Leverett F Tower": 40, "Leverett G Tower": 40, "Peabody Terrace": 14,
-    "Cambridge KiOSK": 4, "Smith Campus Center": 36,
+    "Cambridge KiOSK": 4, "Smith Campus Center": 36, "Harvard Hall": 12, "Gannett House": 8, "Wadsworth House": 8,
 }
 ROOF_TOWER = {"Memorial Hall Tower": ("hipped", 19)}
 ROOF_BY_NAME = {"Memorial Church": ("gabled", 7), "Memorial Hall": ("gabled", 11), "Sever Hall": ("hipped", 6),
                 "Austin Hall": ("hipped", 6), "Massachusetts Hall": ("gabled", 5), "Holden Chapel": ("gabled", 4),
-                "Weld Boathouse": ("hipped", 4), "Langdell Hall": ("flat", 0)}
+                "Weld Boathouse": ("hipped", 4), "Langdell Hall": ("flat", 0),
+                "Weld Hall": ("hipped", 5), "Grays Hall": ("hipped", 5), "Harvard Hall": ("gabled", 6), "Gannett House": ("gabled", 3.5),
+                "Holworthy Hall": ("gabled", 5), "Hollis Hall": ("gabled", 5), "Stoughton Hall": ("gabled", 5)}
+COLOR_BY_NAME = {"Gannett House": "#f6f3ea", "Wadsworth House": "#e9c96b"}
 ROOF_MAP = {"gabled": "gabled", "gambrel": "gabled", "quadruple_saltbox": "gabled", "half-hipped": "hipped", "saltbox": "gabled",
             "hipped": "hipped", "pyramidal": "hipped", "mansard": "hipped", "round": "hipped", "dome": "hipped",
             "skillion": "flat", "flat": "flat", "many": "flat"}
@@ -182,7 +187,8 @@ def add_building(polys, t, is_part=False):
         b.update({"y": r1(wall), "s": style})
         if min_h: b["m"] = r1(min_h)
         if roof != "flat": b.update({"r": roof[0], "rh": r1(rh), "o": ob})
-        if style == "clap": b["c"] = random.choice(CLAP_COLORS)
+        if style == "clap": b["c"] = COLOR_BY_NAME.get(name) or random.choice(CLAP_COLORS)
+        if levels and not name in HEIGHT_BY_NAME: b["l"] = int(levels)
         col = t.get("building:colour")
         if col: b["c"] = col
         if name: b["n"] = name
@@ -210,7 +216,7 @@ def area_kind(t):
     if t.get("amenity") == "parking" and t.get("parking") not in ("underground", "multi-storey"): return "parking"
     if t.get("amenity") == "fountain": return "fountain"
     if t.get("highway") == "pedestrian" and t.get("area") == "yes": return "plaza"
-    if t.get("area:highway") or t.get("place") == "square": return "plaza"
+    if t.get("area:highway"): return "plaza"   # (place=square is just a name label — e.g. the Old Yard is lawn)
     return None
 for wid, w in WAYS.items():
     k = area_kind(w["tags"])
@@ -355,6 +361,40 @@ for house, shift in (("Lowell House", 0.0), ("Dunster House", 0.35), ("Eliot Hou
     if house in bpolys:
         p = bpolys[house]; c = p.centroid; minx, minz, maxx, maxz = p.bounds
         features.setdefault("towers", []).append([house, r1(c.x), r1(c.y + (maxz - c.y) * shift)])
+def facing_edge(name, nx, nz, min_dot=0.75):
+    if name not in bpolys: return None
+    p = orient(bpolys[name], 1.0)
+    cands = [e for e in outward_edges(p) if e[5] * nx + e[6] * nz > min_dot]
+    if not cands: return None
+    e = max(cands, key=lambda e: e[4])
+    return [r1(e[0]), r1(e[1]), r1(e[2]), r1(e[3]), round(e[5], 3), round(e[6], 3)]
+# Langdell's Ionic colonnade faces east over Holmes Field; Austin's three arches are on its long south side.
+def facade_line(name, nx, nz, keep=0.6):
+    """The whole (possibly jogged) facade facing (nx, nz), as one straight line in the plane of its main wall,
+    trimmed to its middle `keep` fraction."""
+    if name not in bpolys: return None
+    p = orient(bpolys[name], 1.0)
+    es = [e for e in outward_edges(p) if e[5] * nx + e[6] * nz > 0.75 and e[4] > 4]
+    if not es: return None
+    big = max(es, key=lambda e: e[4]); onx, onz = big[5], big[6]; ux, uz = -onz, onx
+    ss = [x * ux + z * uz for e in es for x, z in ((e[0], e[1]), (e[2], e[3]))]
+    t = max(big[0] * onx + big[1] * onz, big[2] * onx + big[3] * onz)   # the main wall plane, not the end pavilions
+    s0, s1 = min(ss), max(ss); pad = (s1 - s0) * (1 - keep) / 2; s0 += pad; s1 -= pad
+    pt = lambda s: (s * ux + t * onx, s * uz + t * onz)
+    (ax, az), (bx_, bz_) = pt(s0), pt(s1)
+    return [r1(ax), r1(az), r1(bx_), r1(bz_), round(onx, 3), round(onz, 3)]
+# Langdell's Ionic colonnade faces east over Holmes Field; Austin's three arches are on its long south side.
+lf = facade_line("Langdell Hall", 1, 0, 0.62)
+if lf: features["langdell"] = lf
+e = facing_edge("Austin Hall", 0, 1)
+if e: features["austin"] = e
+if "Gannett House" in bpolys and "Langdell Hall" in bpolys:
+    g, l = bpolys["Gannett House"].centroid, bpolys["Langdell Hall"].centroid
+    dx, dz = l.x - g.x, l.y - g.y; L = math.hypot(dx, dz)
+    e = facing_edge("Gannett House", dx / L, dz / L, 0.3)
+    if e: features["gannett"] = e
+if "Harvard Hall" in bpolys:
+    c = bpolys["Harvard Hall"].centroid; features["cupolas"] = [[r1(c.x), r1(c.y), 12 + 6 * 0.75]]
 jg = node_pos("Johnston Gate")
 if jg: features["johnston"] = [r1(jg[0]), r1(jg[1])]
 

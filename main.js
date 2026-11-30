@@ -56,57 +56,109 @@ function speckle(g, w, h, a, n = w * h / 5) {
     g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
 }
-// One texture tile = one 4 m bay by one 3.2 m storey.
+// One texture tile = one 4 m bay by one storey (floor height comes from OSM levels where known).
+// win: 'sash' = Georgian 6-over-6, 'one' = 1-over-1, 'arch' = round-headed (Romanesque), 'tall' = big modern panes
 const FACADES = {
-  brick:      { wall: '#8f3c2b', mortar: '#73301f', trim: '#f1ede3', glass: '#28313c', bricks: true },
-  darkbrick:  { wall: '#6f2e24', mortar: '#5a241c', trim: '#ece6d8', glass: '#28313c', bricks: true },
-  shopbrick:  { wall: '#9a4732', mortar: '#7c3423', trim: '#f1ede3', glass: '#28313c', bricks: true },
-  granite:    { wall: '#d6d3c8', trim: '#f4f2ea', glass: '#28313c', blocks: true },
-  limestone:  { wall: '#ddd2b8', trim: '#f2ead6', glass: '#28313c', blocks: true },
-  brownstone: { wall: '#8a5a45', trim: '#c9a98c', glass: '#28313c', blocks: true },
-  stucco:     { wall: '#ece3cc', trim: '#ffffff', glass: '#2a3742' },
-  tan:        { wall: '#c9a77c', trim: '#f4efe6', glass: '#28313c' },
-  cream:      { wall: '#e8dcc0', trim: '#ffffff', glass: '#28313c' },
-  slate:      { wall: '#7d8790', trim: '#eef0f2', glass: '#28313c' },
-  modern:     { wall: '#b8b7b0', trim: '#8d8c86', glass: '#3a4b5a', band: true },
-  concrete:   { wall: '#c4c1b8', trim: '#a6a39b', glass: '#33414f', band: true },
-  glass:      { wall: '#5d7385', trim: '#c9d2d8', glass: '#4a6275', curtain: true },
-  clap:       { wall: '#f4f2ec', trim: '#ffffff', glass: '#2b3440', siding: true },
-  garage:     { wall: '#b3afa6', trim: '#9c978d', glass: '#3b3b3b', garage: true },
+  brick:       { wall: '#8f3c2b', mortar: '#74301f', trim: '#f1ede3', glass: '#26303b', bricks: true, win: 'sash', lintel: '#e6dfcf' },
+  darkbrick:   { wall: '#713026', mortar: '#5a241c', trim: '#ece6d8', glass: '#26303b', bricks: true, win: 'sash', lintel: '#d9d1bf' },
+  shopbrick:   { wall: '#9a4732', mortar: '#7c3423', trim: '#f1ede3', glass: '#26303b', bricks: true, win: 'one', lintel: '#d8cfbd' },
+  modernbrick: { wall: '#874033', mortar: '#6d3226', trim: '#3a3a3a', glass: '#2e3a46', bricks: true, band: true },
+  granite:     { wall: '#d3cfc3', trim: '#efece3', glass: '#26303b', blocks: true, win: 'sash', lintel: '#bfbab0' },
+  limestone:   { wall: '#ddd1b4', trim: '#efe6cf', glass: '#26303b', blocks: true, win: 'one', lintel: '#cbbd9c' },
+  limestone2:  { wall: '#d9caa8', trim: '#8f8a80', glass: '#3b4a58', blocks: true, win: 'tall' },
+  brownstone:  { wall: '#7e4f3d', trim: '#c9a98c', glass: '#26303b', blocks: true, win: 'arch', lintel: '#c7ad8a' },
+  austin:      { wall: '#7a4a38', trim: '#cdb48f', glass: '#26303b', blocks: true, win: 'arch', lintel: '#d2bb94', checker: true },
+  stucco:      { wall: '#ece3cc', trim: '#ffffff', glass: '#2a3742', win: 'one', lintel: '#d9cfb6' },
+  tan:         { wall: '#c9a77c', trim: '#f4efe6', glass: '#26303b', win: 'one', lintel: '#b08d62' },
+  cream:       { wall: '#e8dcc0', trim: '#ffffff', glass: '#26303b', win: 'one', lintel: '#cfc2a3' },
+  slate:       { wall: '#7d8790', trim: '#eef0f2', glass: '#26303b', win: 'one', lintel: '#6a737b' },
+  modern:      { wall: '#b8b7b0', trim: '#8d8c86', glass: '#3a4b5a', band: true },
+  concrete:    { wall: '#c4c1b8', trim: '#a6a39b', glass: '#33414f', band: true, formwork: true },
+  glass:       { wall: '#5d7385', trim: '#c9d2d8', glass: '#4a6275', curtain: true },
+  clap:        { wall: '#f4f2ec', trim: '#ffffff', glass: '#26303b', siding: true, win: 'sash', shutters: true },
+  garage:      { wall: '#b3afa6', trim: '#9c978d', glass: '#3b3b3b', garage: true },
 };
 const facadeTex = {};
+function glassFill(g, x, y, w, h, base) {
+  const gr = g.createLinearGradient(x, y, x + w * .4, y + h);
+  gr.addColorStop(0, '#8fa6b8'); gr.addColorStop(.35, base); gr.addColorStop(1, '#151b22');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+}
+function drawWindow(g, S, x, y, w, h) {
+  // stone lintel and sill, white frame, glass with sky reflection, glazing bars
+  if (S.lintel) {
+    g.fillStyle = S.lintel; g.fillRect(x - 8, y - 14, w + 16, 12);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x - 8, y - 3, w + 16, 2);
+    if (S.blocks) { g.fillStyle = S.lintel; g.fillRect(x + w / 2 - 7, y - 18, 14, 18); }
+    g.fillStyle = S.lintel; g.fillRect(x - 6, y + h + 2, w + 12, 8);
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 6, y + h + 10, w + 12, 3);
+  }
+  if (S.win === 'arch') {
+    g.fillStyle = S.trim; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+    g.save(); g.beginPath(); g.moveTo(x + 5, y + h - 5); g.lineTo(x + 5, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2 - 5, Math.PI, 0); g.lineTo(x + w - 5, y + h - 5); g.closePath(); g.clip();
+    glassFill(g, x, y, w, h, S.glass); g.restore();
+    g.fillStyle = S.trim; g.fillRect(x + w / 2 - 2, y + w / 2, 4, h - w / 2); g.fillRect(x, y + h * .62, w, 4);
+    return;
+  }
+  g.fillStyle = S.trim; g.fillRect(x, y, w, h);
+  glassFill(g, x + 6, y + 6, w - 12, h - 12, S.glass);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 6, y + 6, w - 12, 3); g.fillRect(x + 6, y + 6, 3, h - 12);
+  g.fillStyle = S.trim;
+  g.fillRect(x + 4, y + h / 2 - 3, w - 8, 6); // meeting rail
+  if (S.win === 'sash') {
+    for (const fx of [1 / 3, 2 / 3]) g.fillRect(x + w * fx - 1.5, y + 6, 3, h - 12);
+    for (const fy of [.25, .75]) g.fillRect(x + 6, y + h * fy - 1.5, w - 12, 3);
+  }
+  if (S.shutters) { g.fillStyle = '#2f3a40'; g.fillRect(x - 26, y, 22, h); g.fillRect(x + w + 4, y, 22, h); g.fillStyle = 'rgba(255,255,255,.12)'; for (let k = y + 6; k < y + h; k += 8) { g.fillRect(x - 24, k, 18, 2); g.fillRect(x + w + 6, k, 18, 2); } }
+}
 function facade(style) {
   if (facadeTex[style]) return facadeTex[style];
   const S = FACADES[style] || FACADES.brick;
-  return (facadeTex[style] = canvasTex(128, 128, (g, w, h) => {
+  return (facadeTex[style] = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = S.wall; g.fillRect(0, 0, w, h);
     if (S.bricks) {
       g.fillStyle = S.mortar;
-      for (let y = 0; y < h; y += 5) { g.fillRect(0, y, w, 1); const off = (y / 5) % 2 ? 0 : 6; for (let x = off; x < w; x += 12) g.fillRect(x, y, 1, 5); }
+      for (let y = 0; y < h; y += 8) { g.fillRect(0, y, w, 1.5); const off = (y / 8) % 2 ? 0 : 10; for (let x = off; x < w; x += 20) g.fillRect(x, y, 1.5, 8); }
+      for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,200,170'},${Math.random() * .12})`; g.fillRect(Math.floor(Math.random() * 13) * 20 + ((Math.floor(Math.random() * 32)) % 2) * 10, Math.floor(Math.random() * 32) * 8 + 1.5, 18.5, 6.5); }
     }
-    if (S.blocks) { g.fillStyle = 'rgba(0,0,0,.09)'; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 1); for (let x = 0; x < w; x += 32) g.fillRect(x + ((x / 32) % 2) * 16, 0, 1, h); }
-    if (S.siding) { for (let y = 0; y < h; y += 6) { g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(0, y + 5, w, 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, y, w, 1); } }
-    speckle(g, w, h, S.siding ? .04 : .1);
+    if (S.blocks) {
+      g.fillStyle = 'rgba(0,0,0,.1)';
+      for (let y = 0; y < h; y += 32) { g.fillRect(0, y, w, 2); for (let x = ((y / 32) % 2) * 32; x < w; x += 64) g.fillRect(x, y, 2, 32); }
+    }
+    if (S.checker) { // Austin Hall's polychrome checkerboard
+      for (let y = 0; y < 48; y += 16) for (let x = 0; x < w; x += 16) if (((x + y) / 16) % 2) { g.fillStyle = '#c9ad85'; g.fillRect(x, y, 16, 16); }
+    }
+    if (S.formwork) { g.fillStyle = 'rgba(0,0,0,.06)'; for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 2, h); }
+    if (S.siding) { for (let y = 0; y < h; y += 11) { g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, y + 9, w, 2); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, y, w, 1); } g.fillStyle = S.trim; g.fillRect(0, 0, 6, h); }
+    speckle(g, w, h, S.siding ? .03 : .08, w * h / 8);
     if (S.band) {
-      g.fillStyle = S.glass; g.fillRect(0, 44, w, 46);
-      g.fillStyle = S.trim; for (let x = 0; x < w; x += 32) g.fillRect(x, 44, 5, 46);
-      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(8, 48, 18, 20);
+      glassFill(g, 0, 96, w, 96, S.glass);
+      g.fillStyle = S.trim; for (let x = 0; x < w; x += 64) g.fillRect(x, 96, 8, 96);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 96, w, 4);
     } else if (S.curtain) {
-      g.fillStyle = S.glass; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(6, 8, 50, 60);
-      g.fillStyle = S.trim; g.fillRect(0, 0, w, 6); for (let x = 0; x < w; x += 42) g.fillRect(x, 0, 4, h);
+      glassFill(g, 0, 0, w, h, S.glass);
+      g.fillStyle = S.trim; g.fillRect(0, 0, w, 10); for (let x = 0; x < w; x += 85) g.fillRect(x, 0, 6, h);
     } else if (S.garage) {
-      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 60, w, 26);
+      g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 120, w, 56);
+    } else if (S.win === 'tall') {
+      g.fillStyle = S.trim; g.fillRect(28, 30, 200, 196);
+      glassFill(g, 34, 36, 188, 184, S.glass);
+      g.fillStyle = S.trim; g.fillRect(126, 36, 4, 184); g.fillRect(34, 150, 188, 4);
     } else {
-      g.fillStyle = S.trim; g.fillRect(40, 26, 48, 78);
-      g.fillStyle = S.glass; g.fillRect(46, 32, 36, 66);
-      g.fillStyle = S.trim; g.fillRect(62, 32, 4, 66); g.fillRect(46, 62, 36, 4);
-      g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(48, 34, 12, 26);
-      if (S.siding) { g.fillStyle = '#3d4a52'; g.fillRect(30, 30, 8, 70); g.fillRect(90, 30, 8, 70); }
-      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(38, 104, 52, 4);
+      drawWindow(g, S, 84, 60, 88, 150);
     }
   }));
 }
+const slateTex = canvasTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 16) {
+    const off = (y / 16) % 2 ? 0 : 12;
+    for (let x = -off; x < w; x += 24) {
+      const v = 200 + Math.random() * 55; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + 1, y + 1, 22, 15);
+    }
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y + 14, w, 2);
+  }
+});
 const shopTex = canvasTex(128, 128, (g, w, h) => {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#e9e2d0'; g.fillRect(6, 10, w - 12, 14);
@@ -133,7 +185,7 @@ const MAT = {
   gold: M(0xd8ad44, { metalness: .85, roughness: .28 }), bronze: M(0x4a3b2a, { metalness: .6, roughness: .45 }),
   iron: M(0x1e1e1e, { roughness: .5, metalness: .4 }), darkwood: M(0x4d3322), brick: M(0x8c3b2b),
   blue: M(0x6fb1c8, { roughness: .5 }), dunsterRed: M(0xb43a2c, { roughness: .5 }), navy: M(0x2b4a6b, { roughness: .5 }),
-  rock: M(0x8a8478, { roughness: 1 }),
+  rock: M(0x8a8478, { roughness: 1 }), limestone: M(0xe2d7bd, { roughness: .75 }),
 };
 
 /* ---------------- geometry batches ---------------- */
@@ -329,21 +381,36 @@ function buildWorld(data) {
   parapet.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide }));
 
   // buildings
-  const wallB = {}, storefront = new Batch(), roofFlat = new Batch(), roofPitch = new Batch();
+  const wallB = {}, storefront = new Batch(), roofFlat = new Batch(), roofPitch = new Batch(), trimB = new Batch();
   const ROOF_SLATE = c3(0x4f545c), ROOF_HOUSE = [0x4a4d52, 0x5b5148, 0x3f4548, 0x6a5f55, 0x4d5a52, 0x5c5f66].map(c3);
   const SHOPPY = new Set(['tan', 'cream', 'slate', 'shopbrick']);
+  const TRIM = { brick: 0xe4dccb, darkbrick: 0xd8cfbc, shopbrick: 0xd8cfbc, granite: 0xc8c3b7, limestone: 0xe6dcc3, limestone2: 0xd2c4a2, brownstone: 0xcdb48f, austin: 0xd6bf98, stucco: 0xf2ece0, tan: 0xefe7d6, cream: 0xf6f1e6, slate: 0xe8eaec, modernbrick: 0x6a6a6a };
+  const chimneys = [];
   for (const b of data.buildings) {
     const outer = toRing(b.p), holes = (b.h || []).map(toRing);
     const y0 = b.m || 0, y1 = b.y, style = FACADES[b.s] ? b.s : 'brick';
     const col = b.c ? jitter(c3(b.c), .06) : jitter(WHITE, .1);
     const B = wallB[style] || (wallB[style] = new Batch());
-    addWalls(B, outer, y0, y1, col, true);
-    for (const h of holes) addWalls(B, h, y0, y1, col, false);
+    // windows line up with the real number of storeys where OSM knows it
+    const floors = b.l || Math.max(1, Math.round((y1 - y0) / (style === 'clap' ? 3 : 3.5)));
+    const vS = floors / Math.max(2.4, y1 - y0);
+    addWalls(B, outer, y0, y1, col, true, .25, vS);
+    for (const h of holes) addWalls(B, h, y0, y1, col, false, .25, vS);
     if (SHOPPY.has(style) && y1 > 6 && y0 === 0) addWalls(storefront, outer, 0, 4.2, jitter(c3(pick([0x2f5d50, 0x7a1222, 0x1d3b5c, 0x3a3a3a, 0x6b4a2b])), .1), true, 1 / 6, 1 / 4.2, .06);
     if (y0 > 0) addCap(roofFlat, outer, holes, y0, c3(0x8a8a8a));
+    // stone base course and a projecting cornice give the masonry buildings some depth
+    const trim = TRIM[style];
+    if (trim && y0 === 0 && y1 > 5) {
+      const tc = jitter(c3(trim), .05);
+      addWalls(trimB, outer, 0, .9, tc, true, .25, 1, .09);
+      addWalls(trimB, outer, y1 - .55, y1 + .05, tc, true, .25, 1, .28);
+      if (y1 > 12) addWalls(trimB, outer, 3.6, 3.85, tc, true, .25, 1, .06); // string course over the ground floor
+    }
     const roofCol = b.s === 'clap' ? pick(ROOF_HOUSE) : (b.n === 'Weld Boathouse' ? c3(0xa24a30) : b.n?.startsWith('Memorial Hall') ? c3(0x6e4b4a) : jitter(ROOF_SLATE, .1));
-    if (b.r && b.o) addPitchedRoof(roofPitch, B, b.o, y1, b.rh, b.r, roofCol, col);
-    else { addCap(roofFlat, outer, holes, y1, jitter(c3(0x7c7b78), .15)); if (style !== 'clap' && y1 > 7) addWalls(B, outer, y1, y1 + .7, col, true); }
+    if (b.r && b.o) {
+      addPitchedRoof(roofPitch, B, b.o, y1, b.rh, b.r, roofCol, col);
+      if (style === 'clap' && b.o[2] > 6) chimneys.push([b.o, y1, b.rh, rnd()]);
+    } else { addCap(roofFlat, outer, holes, y1, jitter(c3(0x7c7b78), .15)); if (style !== 'clap' && y1 > 7) addWalls(B, outer, y1, y1 + .7, col, true, .25, vS); }
     const Pp = mkPoly(outer, holes); Pp.top = y1 + (b.rh || 0) + (style !== 'clap' && !b.r ? .7 : 0); Pp.bottom = y0; Pp.name = b.n;
     bGrid.add(Pp.minX, Pp.minZ, Pp.maxX, Pp.maxZ, Pp);
     if (b.n && (!buildingsByName[b.n] || (Pp.maxX - Pp.minX) > (buildingsByName[b.n].maxX - buildingsByName[b.n].minX))) buildingsByName[b.n] = Pp;
@@ -352,7 +419,18 @@ function buildWorld(data) {
   for (const [style, B] of Object.entries(wallB)) B.mesh(new THREE.MeshStandardMaterial({ map: facade(style), vertexColors: true, roughness: .9 }));
   storefront.mesh(new THREE.MeshStandardMaterial({ map: shopTex, vertexColors: true, roughness: .6 }), { shadow: false });
   roofFlat.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }), { normalUp: true });
-  roofPitch.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide, flatShading: true }));
+  roofPitch.mesh(new THREE.MeshStandardMaterial({ map: slateTex, vertexColors: true, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
+  trimB.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
+  // brick chimneys on the wooden houses
+  if (chimneys.length) {
+    const ch = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, 1, .9), new THREE.MeshStandardMaterial({ map: facade('brick'), roughness: .9 }), chimneys.length);
+    const o = new THREE.Object3D();
+    chimneys.forEach(([ob, y, rh, r], i) => {
+      const [cx, cz, L, , ang] = ob, s = (r - .5) * L * .6, h = rh + 1.6;
+      o.position.set(cx + Math.cos(ang) * s, y + h / 2, cz + Math.sin(ang) * s); o.rotation.set(0, -ang, 0); o.scale.set(1, h, 1); o.updateMatrix(); ch.setMatrixAt(i, o.matrix);
+    });
+    ch.castShadow = true; scene.add(ch);
+  }
 
   // fences, walls, hedges
   const fenceB = new Batch(), wallBar = new Batch(), hedgeB = new Batch();
@@ -442,7 +520,12 @@ function addPitchedRoof(R, W, o, y, rh, kind, roofCol, wallCol) {
   const ux = Math.cos(ang), uz = Math.sin(ang), vx = -uz, vz = ux;
   const P = (s, t, yy) => [cx + ux * s + vx * t, yy, cz + uz * s + vz * t];
   const ov = .35, hl = L / 2 + ov, hw = Wd / 2 + ov, yb = y - .15;
-  const quad = (a, b, c, d, col) => { const i = [a, b, c, d].map(p => R.v(p[0], p[1], p[2], 0, 0, col)); R.tri(i[0], i[1], i[2]); R.tri(i[0], i[2], i[3]); };
+  // slate texture: one tile = 2 m along the eaves by 2 m up the slope
+  const quad = (a, b, c, d, col) => {
+    const w = Math.hypot(b[0] - a[0], b[2] - a[2]) / 2, sl = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / 2;
+    const i = [R.v(a[0], a[1], a[2], 0, 0, col), R.v(b[0], b[1], b[2], w, 0, col), R.v(c[0], c[1], c[2], w, sl, col), R.v(d[0], d[1], d[2], 0, sl, col)];
+    R.tri(i[0], i[1], i[2]); R.tri(i[0], i[2], i[3]);
+  };
   const tri = (B, a, b, c, col, uv = false) => {
     const mk = p => B.v(p[0], p[1], p[2], uv ? (p[0] * vx + p[2] * vz) * .25 : 0, uv ? p[1] / 3.2 : 0, col);
     let i = [a, b, c].map(mk); B.tri(i[0], i[1], i[2]);
@@ -499,6 +582,102 @@ function box(w, h, d, mat, x, y, z, parent = scene, rotY = 0) {
 function cyl(rt, rb, h, mat, x, y, z, seg = 14, parent = scene) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
   m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
+}
+// A classical portico or colonnade standing in front of a facade line [ax, az, bx, bz, nx, nz]
+// (n = outward normal). Columns get a base, a slightly tapered shaft and an Ionic or Doric capital.
+function portico(edge, o) {
+  const [ax, az, bx, bz, nx, nz] = edge, L = Math.hypot(bx - ax, bz - az);
+  const ux = (bx - ax) / L, uz = (bz - az) / L, rot = Math.atan2(-uz, ux), ang = Math.atan2(uz, ux);
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  const at = (s, out) => [mx + ux * s + nx * out, mz + uz * s + nz * out];
+  const span = o.span || L, n = o.count || Math.max(2, Math.round(span / o.spacing) + 1);
+  const mat = o.mat, y0 = o.podium, top = y0 + o.colH;
+  // podium and steps
+  let [px, pz] = at(0, o.podiumDepth / 2);
+  box(span + 2, y0, o.podiumDepth, mat, px, y0 / 2, pz, scene, rot); addOBB(px, pz, ang, span + 2, o.podiumDepth, y0);
+  const rise = y0 / o.steps, sw = (span + 2) * o.stepsSpan;
+  for (let k = 0; k < o.steps - 1; k++) {
+    const h = y0 - rise * (k + 1); [px, pz] = at(0, o.podiumDepth + .45 * (k + 1) - .22);
+    box(sw, h, .45, mat, px, h / 2, pz, scene, rot); addOBB(px, pz, ang, sw, .45, h);
+  }
+  // screen wall of tall windows behind the columns
+  if (o.screen) {
+    const tex = canvasTex(128, 256, (g, w, h) => {
+      g.fillStyle = '#e8dfc8'; g.fillRect(0, 0, w, h);
+      glassFill(g, 16, 14, 96, 228, '#2c3946');
+      g.fillStyle = '#e8dfc8'; g.fillRect(62, 14, 4, 228); for (let y = 14; y < 242; y += 38) g.fillRect(16, y, 96, 4);
+    });
+    tex.repeat.set(n - 1, 1);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(span, o.colH), new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }));
+    [px, pz] = at(0, .12); scr.position.set(px, y0 + o.colH / 2, pz); scr.rotation.y = Math.atan2(nx, nz); scene.add(scr);
+  }
+  // columns
+  for (let i = 0; i < n; i++) {
+    const s = n === 1 ? 0 : (i / (n - 1) - .5) * span, [cx, cz] = at(s, o.setOut);
+    box(o.r * 2.6, .5, o.r * 2.6, mat, cx, y0 + .25, cz, scene, rot);
+    cyl(o.r * 1.15, o.r * 1.3, .35, mat, cx, y0 + .67, cz, 20);
+    const shaft = cyl(o.r * .84, o.r, o.colH - 1.4, mat, cx, y0 + .85 + (o.colH - 1.4) / 2, cz, 20);
+    shaft.receiveShadow = true;
+    if (o.order === 'ionic') {
+      box(o.r * 2.5, .28, o.r * 2.5, mat, cx, top - .2, cz, scene, rot);
+      for (const sv of [-1, 1]) { // volutes
+        const v = new THREE.Mesh(new THREE.CylinderGeometry(o.r * .42, o.r * .42, o.r * 2.1, 14), mat);
+        // point the volute's axis out of the facade
+        v.position.set(cx + ux * sv * o.r * .95, top - .55, cz + uz * sv * o.r * .95);
+        v.lookAt(v.position.x + nx, v.position.y, v.position.z + nz); v.rotateX(Math.PI / 2); v.castShadow = true; scene.add(v);
+      }
+    } else {
+      cyl(o.r * 1.2, o.r * .9, .4, mat, cx, top - .45, cz, 16);
+      box(o.r * 2.5, .3, o.r * 2.5, mat, cx, top - .1, cz, scene, rot);
+    }
+    addOBB(cx, cz, ang, o.r * 2, o.r * 2);
+  }
+  // entablature (architrave, frieze, projecting cornice) spanning from the wall to the column line
+  const depth = o.setOut + o.r + .4;
+  [px, pz] = at(0, depth / 2);
+  box(span + o.r * 3, o.entab * .55, depth, mat, px, top + o.entab * .275, pz, scene, rot);
+  box(span + o.r * 3 + .6, o.entab * .45, depth + .6, mat, px, top + o.entab * .775, pz, scene, rot);
+  if (o.pediment) {
+    const W = span + o.r * 3 + .6, sh = new THREE.Shape();
+    sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(0, o.pediment); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: depth + .6, bevelEnabled: false }); g.translate(0, 0, -(depth + .6) / 2);
+    const m = new THREE.Mesh(g, mat); m.position.set(px, top + o.entab, pz); m.rotation.y = rot; m.castShadow = true; scene.add(m);
+  }
+}
+// Austin Hall's entrance: a sandstone block pierced by three round arches.
+function austinArches(edge) {
+  const [ax, az, bx, bz, nx, nz] = edge, L = Math.hypot(bx - ax, bz - az);
+  const ux = (bx - ax) / L, uz = (bz - az) / L;
+  const W = 19, H = 10, D = 3.4, aw = 4.4, spring = 4.4;
+  const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, H); sh.lineTo(-W / 2, H); sh.closePath();
+  for (const c of [-5.6, 0, 5.6]) {
+    const hole = new THREE.Path(); hole.moveTo(c - aw / 2, 0); hole.lineTo(c + aw / 2, 0); hole.lineTo(c + aw / 2, spring);
+    hole.absarc(c, spring, aw / 2, 0, Math.PI, false); hole.lineTo(c - aw / 2, 0); sh.holes.push(hole);
+  }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 16 });
+  const sand = M(0xd4bf98, { side: THREE.DoubleSide }), mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  const m = new THREE.Mesh(g, sand); m.castShadow = m.receiveShadow = true;
+  // local x → along the facade, local z → outward
+  m.matrixAutoUpdate = false;
+  m.matrix.set(ux, 0, nx, mx, 0, 1, 0, 0, uz, 0, nz, mz, 0, 0, 0, 1); scene.add(m);
+  // voussoir band and a dark recessed doorway inside each arch
+  for (const c of [-5.6, 0, 5.6]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(aw / 2 + .35, .35, 6, 16, Math.PI), M(0x8a5a45));
+    ring.position.set(mx + ux * c + nx * (D + .05), spring, mz + uz * c + nz * (D + .05)); ring.rotation.y = Math.atan2(-uz, ux); scene.add(ring);
+    const door = box(aw * .8, spring + 1.4, .2, M(0x3a2a20), mx + ux * c + nx * .15, (spring + 1.4) / 2, mz + uz * c + nz * .15, scene, Math.atan2(-uz, ux));
+    door.castShadow = false;
+  }
+  for (const [s, w] of [[-8.65, 1.7], [-2.8, 1.2], [2.8, 1.2], [8.65, 1.7]]) addOBB(mx + ux * s + nx * D / 2, mz + uz * s + nz * D / 2, Math.atan2(uz, ux), w, D); // piers
+  // a few steps up to the porch
+  box(W, .3, 1.2, sand, mx + nx * (D + .6), .15, mz + nz * (D + .6), scene, Math.atan2(-uz, ux));
+}
+function cupola(x, y, z, s = 1) {
+  box(2.8 * s, 2.4 * s, 2.8 * s, MAT.white, x, y + 1.2 * s, z);
+  cyl(1.05 * s, 1.25 * s, 2.6 * s, MAT.white, x, y + 3.7 * s, z, 8);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.2 * s, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.white);
+  dome.position.set(x, y + 5 * s, z); dome.castShadow = true; scene.add(dome);
+  cyl(.06 * s, .06 * s, 2.2 * s, MAT.gold, x, y + 7 * s, z, 6);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(.22 * s, 8, 6), MAT.gold); ball.position.set(x, y + 6.4 * s, z); scene.add(ball);
 }
 function buildOrnaments(data) {
   const F = data.features || {};
@@ -572,6 +751,23 @@ function buildOrnaments(data) {
     const spire = new THREE.Mesh(new THREE.ConeGeometry(2.2, 18, 8), MAT.white); spire.position.set(0, wall + 28.5, 0); spire.castShadow = true; g.add(spire);
     cyl(.06, .06, 3, MAT.gold, 0, wall + 38.5, 0, 6, g);
   }
+
+  // ---------------- Harvard Law School ----------------
+  // Langdell Hall: giant Ionic colonnade of buff limestone on the east front, over Holmes Field,
+  // with a light screen wall of tall reading-room windows between the columns.
+  if (F.langdell) portico(F.langdell, {
+    count: 0, spacing: 6.4, colH: 12.6, r: .82, podium: 2.4, podiumDepth: 5.5, steps: 8, stepsSpan: .35,
+    entab: 2.3, setOut: 2.6, order: 'ionic', mat: MAT.limestone, screen: true,
+  });
+  // Austin Hall: three Ohio-sandstone arches frame the entrance on the long south side.
+  if (F.austin) austinArches(F.austin);
+  // Gannett House: Greek Revival portico with a pediment.
+  if (F.gannett) portico(F.gannett, {
+    count: 4, span: 10.5, colH: 6.4, r: .38, podium: .6, podiumDepth: 4, steps: 2, stepsSpan: .4,
+    entab: 1.1, setOut: 3, order: 'ionic', mat: MAT.white, pediment: 2.6,
+  });
+  // Harvard Hall's cupola
+  for (const [x, z, y] of F.cupolas || []) cupola(x, y, z, 1.1);
 
   // River House towers
   for (const [name, x, z] of F.towers || []) {
@@ -802,7 +998,7 @@ function blocked(x, z, y) {
   return false;
 }
 function camBlocked(p) {
-  for (const B of bGrid.get(p.x, p.z)) if (p.y < B.top + .5 && inPoly(p.x, p.z, B)) return true;
+  for (const B of bGrid.get(p.x, p.z)) if (p.y < B.top + .5 && polyHit(p.x, p.z, B, 1.2)) return true; // padding covers roof eaves
   return false;
 }
 
@@ -1135,7 +1331,14 @@ function update(dt) {
   camTarget.set(P.x, P.y + 1.6, P.z);
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   camPos.set(P.x + Math.sin(cam.yaw) * cp * cam.dist, P.y + 1.6 + sp * cam.dist, P.z + Math.cos(cam.yaw) * cp * cam.dist);
-  for (let k = 0; k < 12 && camBlocked(camPos); k++) camPos.lerp(camTarget, .2);
+  // march out from the player and stop just before the first wall, so the camera never ends up inside a building
+  if (camBlocked(camPos)) {
+    const full = camPos.clone(), steps = Math.ceil(cam.dist / .5);
+    for (let k = 1; k <= steps; k++) {
+      camPos.lerpVectors(camTarget, full, k / steps);
+      if (camBlocked(camPos)) { camPos.lerpVectors(camTarget, full, Math.max(0, k - 1.5) / steps); break; }
+    }
+  }
   camPos.y = Math.max(camPos.y, .4);
   camera.position.lerp(camPos, 1 - Math.pow(.0001, dt));
   camera.lookAt(camTarget);
