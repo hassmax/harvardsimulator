@@ -20,9 +20,9 @@ Profs. Noah Feldman, Kristen Eichensehr and Laura Weinrib stand around the Law S
 - Eichensehr is by Wasserstein Hall on Mass Ave.
 - Weinrib is by Austin Hall's arches.
 
-Walk up and press `E` to ask them about the study, or ask in public chat with `@feldman …`, `@eichensehr …` or `@weinrib …`. Everyone on campus sees the answer.
+Walk up and press `E` to ask about their Fall 2026 courses, or ask in public chat with `@feldman …`, `@eichensehr …` or `@weinrib …`. Everyone on campus sees the answer.
 
-They're AI characters, labelled "AI stand-in" everywhere, not the real professors. They answer only from the study description in `professor-api/src/study.md`. Answers come from a small Cloudflare Worker that keeps the Claude API key out of the public site; see [`professor-api/README.md`](professor-api/README.md) to deploy it.
+They're AI characters, labelled "AI stand-in" everywhere, not the real professors. Every professor, in class or on campus, answers from their course's catalog description and from the real professor's own published work. Claude finds that work with web search before answering, attributes views to specific works, and the sources appear under each answer. Answers come from a small Cloudflare Worker that keeps the Claude API key out of the public site; see [`professor-api/README.md`](professor-api/README.md) to deploy it.
 
 ### Fall 2026 classes
 Click the red **🎓 Go to class** button, or press `C`, to see **every Fall 2026 Harvard Law School course, listed by professor**: 271 course offerings taught by 217 faculty, with meeting times and real room codes from the HLS 2026–27 course catalog. Search by professor, course or room.

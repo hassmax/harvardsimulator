@@ -9,7 +9,7 @@ The catalog lists each offering as a block: term code (2026FA = fall, 2026FS = f
 title, credits, subject areas, course number, faculty ("Last, First" lines), type, delivery mode, then meeting
 times with room codes (e.g. "Thu 1:30 PM - 3:30 PM AUS100"), then the description.
 """
-import json, re, sys, pathlib
+import html, json, re, sys, pathlib
 from pypdf import PdfReader
 
 FALL_TERMS = {"2026FA": "Fall 2026", "2026FS": "Fall 2026 – Spring 2027", "2026FW": "Fall 2026 – Winter 2027"}
@@ -61,11 +61,22 @@ def parse(lines):
             elif not ln.startswith(("Term", "Subject", "Location")) and all(NAME_RE.match(x.strip()) for x in ln.split(";")):
                 faculty += [x.strip() for x in ln.split(";")]  # co-taught: "Last, First; Last, First"
             j += 1
+        # the course description runs from "Course Description:" to the next term code
+        desc = []
+        if j < len(lines) and lines[j].startswith("Course Description"):
+            desc.append(lines[j].split(":", 1)[1]); j += 1
+            while j < len(lines) and not TERM_RE.match(lines[j]): desc.append(lines[j]); j += 1
         i = j
         if term in FALL_TERMS and num and faculty:
             courses.append({"num": num, "term": term, "title": " ".join(title).strip(), "credits": credits,
-                            "mode": mode, "faculty": faculty, "meetings": meetings})
+                            "mode": mode, "faculty": faculty, "meetings": meetings, "description": clean_desc(desc)})
     return courses
+
+def clean_desc(parts):
+    t = " ".join(p.strip() for p in parts)
+    t = html.unescape(t).replace("\u00a0", " ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t[:2400] + ("…" if len(t) > 2400 else "")
 
 def when(meetings):
     if not meetings: return ""
@@ -96,6 +107,7 @@ def main(pdf):
             "title": c["title"], "term": FALL_TERMS[c["term"]], "credits": c["credits"], "mode": c["mode"],
             "when": when(c["meetings"]), "room": room, "building": BUILDINGS.get(code, ""),
             "faculty": [first_last(f) for f in c["faculty"]],
+            "description": c["description"],
         })
     # multi-section courses share a course number but differ by faculty: make ids unique
     counts = {}

@@ -9,8 +9,3 @@ compatibility_flags = ["nodejs_compat"]
 # Sites allowed to call this Worker (comma-separated).
 ALLOWED_ORIGINS = "https://hassmax.github.io,http://localhost:8765"
 
-# Lets `import STUDY from "./study.md"` bundle the study description as text.
-[[rules]]
-type = "Text"
-globs = ["**/*.md"]
-fallthrough = true

@@ -2127,7 +2127,7 @@ $('#chatInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.p
 /* ---------------- professors (AI stand-ins) ----------------
    Profs. Feldman, Eichensehr and Weinrib stand at the Law School. Walk up and press E to talk,
    or type "@feldman …" in the public chat. Answers come from the professor service in
-   professor-api/ (a Cloudflare Worker that holds the Claude API key and the study description).
+   professor-api/ (a Cloudflare Worker that holds the Claude API key; answers draw on each course description and the professor's published work).
    They are clearly labelled as AI stand-ins, not the real professors. */
 const PROF_API_DEFAULT = ''; // set to the Worker URL after deploying professor-api/, e.g. https://harvard-simulator-professors.<you>.workers.dev
 const PROF_API = (new URLSearchParams(location.search).get('profapi') || PROF_API_DEFAULT).replace(/\/+$/, '');
@@ -2156,7 +2156,7 @@ function buildProfessors(F) {
     pr.p.g.position.set(x, 0, z); pr.p.g.rotation.y = pr.f; scene.add(pr.p.g);
     addOBB(x, z, 0, .8, .8);
     pr.tag = document.createElement('div'); pr.tag.className = 'tag prof'; pr.tag.innerHTML = `${pr.short}<i>AI</i>`; pr.tag.style.display = 'none'; document.body.appendChild(pr.tag);
-    LANDMARKS.push({ name: pr.short + ' (AI)', key: '', info: `An AI stand-in for ${pr.name}, not the real professor. Press E to ask about the study.`, x, z, r: 7, ly: 3.2, prof: id });
+    LANDMARKS.push({ name: pr.short + ' (AI)', key: '', info: `An AI stand-in for ${pr.name}, not the real professor. Press E to ask about their Fall 2026 courses.`, x, z, r: 7, ly: 3.2, prof: id });
   }
 }
 function nearestProf(maxD = 5) {
@@ -2202,7 +2202,8 @@ async function askProfessor(id, text) {
     });
     const j = await res.json().catch(() => ({}));
     const reply = (j.reply || j.error || `(${pr.short} couldn't answer just now.)`).toString().slice(0, 1200);
-    if (res.ok && j.reply) { pr.hist.push({ role: 'assistant', content: reply }); return { ok: true, reply }; }
+    const sources = Array.isArray(j.sources) ? j.sources.filter(x => x && /^https?:\/\//.test(x.url)).slice(0, 4) : [];
+    if (res.ok && j.reply) { pr.hist.push({ role: 'assistant', content: reply }); return { ok: true, reply, sources }; }
     pr.hist.pop();
     return { ok: false, reply };
   } catch (err) {
@@ -2220,14 +2221,11 @@ function openProf(id) {
   $('#profName').textContent = pr.name;
   const log = $('#profLog'); log.innerHTML = '';
   $('#profCourse').textContent = pr.course ? `${pr.course.title} · ${pr.course.term || 'Fall 2026'}` : '';
-  $('#profInput').placeholder = pr.course ? `Ask ${pr.short} a question…` : 'Ask about the study…';
-  if (pr.course) {
-    profLogLine('note', `This is an AI character, not ${pr.name}, and this isn't the real course. It can talk through the subject in general terms; for the syllabus, readings and logistics, use the official course page.`);
-    if (!pr.hist.length) profLogLine('a', `Welcome to ${pr.course.title}${settings.name ? ', ' + cleanName(settings.name) : ''}. What would you like to discuss?`);
-  } else {
-    profLogLine('note', `This is an AI character, not ${pr.name}. Answers come only from the study description and may be incomplete.`);
-    if (!pr.hist.length) profLogLine('a', `Hello${settings.name ? ', ' + cleanName(settings.name) : ''}! Ask me anything about the study.`);
-  }
+  $('#profInput').placeholder = `Ask ${pr.short} a question…`;
+  profLogLine('note', `This is an AI character, not ${pr.name}. It answers from the course description and from ${pr.name}'s published work, found by web search and cited under each answer. It can still be wrong, and it isn't the real course.`);
+  if (!pr.hist.length) profLogLine('a', pr.course
+    ? `Welcome to ${pr.course.title}${settings.name ? ', ' + cleanName(settings.name) : ''}. What would you like to discuss?`
+    : `Hello${settings.name ? ', ' + cleanName(settings.name) : ''}! Ask me about my Fall 2026 courses or the law they cover.`);
   for (const m of pr.hist) profLogLine(m.role === 'user' ? 'q' : 'a', m.content);
   $('#prof').classList.remove('hidden');
   setTimeout(() => $('#profInput').focus(), 0); // after this keypress, so the "E" doesn't land in the box
@@ -2235,10 +2233,18 @@ function openProf(id) {
 function closeProf() { profOpen = null; $('#prof').classList.add('hidden'); $('#profInput').blur(); }
 async function profExchange(id, text, { inPanel = false } = {}) {
   const pr = PROFS[id], me = cleanName(settings.name);
-  const wait = inPanel ? profLogLine('a wait', `${pr.short} is thinking…`) : null;
+  const wait = inPanel ? profLogLine('a wait', `${pr.short} is looking into it…`) : null;
   profSay(id, '…');
-  const { ok, reply } = await askProfessor(id, text);
-  if (wait) { wait.className = 'a'; wait.textContent = reply; $('#profLog').scrollTop = 1e9; }
+  const { ok, reply, sources = [] } = await askProfessor(id, text);
+  if (wait) {
+    wait.className = 'a'; wait.textContent = reply;
+    if (sources.length) { // where the professor's perspective comes from
+      const src = document.createElement('div'); src.className = 'srcs'; src.append('Sources: ');
+      sources.forEach((x, i) => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = (x.title || new URL(x.url).hostname).slice(0, 60); src.append(a); if (i < sources.length - 1) src.append(' · '); });
+      wait.append(src);
+    }
+    $('#profLog').scrollTop = 1e9;
+  }
   profSay(id, reply);
   profChatLine(id, me, reply);
   // let everyone else on campus see the professor's answer too

@@ -137,3 +137,5 @@ kbd{font:600 11px ui-monospace,monospace;background:#efe9e1;border:1px solid #d8
 .classsearch input{flex:1;padding:11px 14px;font:16px system-ui,sans-serif;border:2px solid var(--crimson);border-radius:10px;outline:none}
 #classCount{font:13px system-ui,sans-serif;color:var(--muted);white-space:nowrap}
 #classList{max-height:none}
+#profLog .srcs{margin-top:6px;font-size:11.5px;color:var(--muted)}
+#profLog .srcs a{color:var(--crimson);text-decoration:underline}
