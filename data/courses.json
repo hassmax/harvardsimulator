@@ -1,0 +1,3580 @@
+{
+"source": "Harvard Law School Course Catalog, 2026-2027 Academic Year",
+"courses": [
+{
+"id": "3033",
+"title": "Abortion: Law, Policy and Ethics",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Stephen Sachs",
+"Amanda Schwoerke"
+]
+},
+{
+"id": "2000",
+"title": "Administrative Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3:30 PM",
+"room": "PND102",
+"building": "Pound Hall",
+"faculty": [
+"Jody Freeman"
+]
+},
+{
+"id": "2001",
+"title": "Advanced Clinical Practice",
+"term": "Fall 2026 – Spring 2027",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "HAU105",
+"building": "Hauser Hall",
+"faculty": [
+"Jacob Chin",
+"Amy Anthony"
+]
+},
+{
+"id": "3216",
+"title": "Advanced Constitutional Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 1:30 PM – 3:30 PM",
+"room": "AUS100",
+"building": "Austin Hall",
+"faculty": [
+"Noah Feldman"
+]
+},
+{
+"id": "2231",
+"title": "Advanced Legislation: Statutory Interpretation",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Intisar Rabb"
+]
+},
+{
+"id": "3319",
+"title": "Advanced Problems in Sex Equality",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC4063",
+"building": "Wasserstein Hall",
+"faculty": [
+"Catharine MacKinnon"
+]
+},
+{
+"id": "2437",
+"title": "Advanced Topics in Jewish Law: Technology and Halakhah",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Noah Feldman"
+]
+},
+{
+"id": "3890",
+"title": "Agricultural Law and Its Impact on Farmers and Consumers",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "HAU103",
+"building": "Hauser Hall",
+"faculty": [
+"Trevor Findley"
+]
+},
+{
+"id": "3448",
+"title": "AI, Complex Decision-Making, and the Future of the Legal Profession",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon, Tue, Wed 3:45 PM – 5:45 PM; Thu 6 PM – 8 PM",
+"room": "LEW202",
+"building": "Lewis International Law Center",
+"faculty": [
+"David Wilkins",
+"Anthea Roberts"
+]
+},
+{
+"id": "2002",
+"title": "American Indian Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Tue, Mon 1:30 PM – 3 PM",
+"room": "PND102",
+"building": "Pound Hall",
+"faculty": [
+"Robert Anderson"
+]
+},
+{
+"id": "3415",
+"title": "American Revolution",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"Annette Gordon-Reed"
+]
+},
+{
+"id": "8052",
+"title": "Animal Law & Policy Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Mary Hollingsworth"
+]
+},
+{
+"id": "3004",
+"title": "Animal Law & Policy Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Mary Hollingsworth"
+]
+},
+{
+"id": "3325",
+"title": "Antitrust and Intellectual Property",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3016",
+"building": "Wasserstein Hall",
+"faculty": [
+"Mark Popofsky"
+]
+},
+{
+"id": "3290",
+"title": "Art Law Litigation",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Luke Nikas"
+]
+},
+{
+"id": "2344",
+"title": "Asian Americans and the Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC5048",
+"building": "Wasserstein Hall",
+"faculty": [
+"William Lee"
+]
+},
+{
+"id": "2013",
+"title": "Bankruptcy",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "PND102",
+"building": "Pound Hall",
+"faculty": [
+"Jared Ellias"
+]
+},
+{
+"id": "3429",
+"title": "Bankruptcy:  The Liability Management Exercise",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"Mark Roe",
+"Jared Ellias"
+]
+},
+{
+"id": "3421",
+"title": "Building Power Lines: Why the US Is Lagging Behind and Can We Fix It?",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "HAU101",
+"building": "Hauser Hall",
+"faculty": [
+"Ari Peskoe"
+]
+},
+{
+"id": "3264",
+"title": "Business Negotiations",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Wed 6 PM – 9:15 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Antoinette Coakley"
+]
+},
+{
+"id": "2015",
+"title": "Business Strategy for Lawyers",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 8:30 AM – 10 AM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Kathryn Spier"
+]
+},
+{
+"id": "2020",
+"title": "Capital Punishment in America",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "PND102",
+"building": "Pound Hall",
+"faculty": [
+"Carol Steiker"
+]
+},
+{
+"id": "3407",
+"title": "Celebrity Divorces Beyond the Headlines: A Look Inside High Net-Worth Matrimonial Litigation",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC4063",
+"building": "Wasserstein Hall",
+"faculty": [
+"Marianna Yang"
+]
+},
+{
+"id": "8001",
+"title": "Child Advocacy Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Crisanne Hazen"
+]
+},
+{
+"id": "1000-rubenstein",
+"title": "Civil Procedure 1",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 1:30 PM – 2:50 PM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"William Rubenstein"
+]
+},
+{
+"id": "1000-greiner",
+"title": "Civil Procedure 2",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC2009",
+"building": "Wasserstein Hall",
+"faculty": [
+"D. James Greiner"
+]
+},
+{
+"id": "1000-schwartztol",
+"title": "Civil Procedure 4",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC2009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Larry Schwartztol"
+]
+},
+{
+"id": "1000-sachs",
+"title": "Civil Procedure 5",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 1:40 PM – 3 PM",
+"room": "WCC1010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Stephen Sachs"
+]
+},
+{
+"id": "1000-charles",
+"title": "Civil Procedure 6",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Guy-Uriel Charles"
+]
+},
+{
+"id": "1000-freilich",
+"title": "Civil Procedure 7",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Janet Freilich"
+]
+},
+{
+"id": "2024",
+"title": "Class Actions: Litigating Advanced Topics",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "LEW202",
+"building": "Lewis International Law Center",
+"faculty": [
+"Richard Clary"
+]
+},
+{
+"id": "3414",
+"title": "Codifying Trusts and Estates Law",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Robert Sitkoff"
+]
+},
+{
+"id": "3447",
+"title": "Colonial Law in Time(s) and Space(s)",
+"term": "Fall 2026 – Spring 2027",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon 3 PM – 5:45 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Tamar Herzog"
+]
+},
+{
+"id": "2844",
+"title": "Communication, Law and Social Justice",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Alan Jenkins"
+]
+},
+{
+"id": "2028",
+"title": "Comparative Constitutional Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3:30 PM",
+"room": "WCCB010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Vicki Jackson"
+]
+},
+{
+"id": "2029",
+"title": "Comparative Corporate Governance",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3:30 PM",
+"room": "GRS110",
+"building": "Griswold Hall",
+"faculty": [
+"Mariana Pargendler"
+]
+},
+{
+"id": "3417",
+"title": "Comparative Legal History",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Idriss Fofana"
+]
+},
+{
+"id": "2366",
+"title": "Complex Litigation: Legal Doctrines, Real World Practice",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Wed 10:15 AM – 12:15 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Richard Clary"
+]
+},
+{
+"id": "3416",
+"title": "Constitutional Actors Beyond the Courts",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 3:45 PM – 5:45 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Tarunabh Khaitan"
+]
+},
+{
+"id": "2035-feldman",
+"title": "Constitutional Law: First Amendment",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "AUS100",
+"building": "Austin Hall",
+"faculty": [
+"Noah Feldman"
+]
+},
+{
+"id": "2035-field",
+"title": "Constitutional Law: First Amendment",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Martha Field"
+]
+},
+{
+"id": "2035-weinrib",
+"title": "Constitutional Law: First Amendment",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "LAN272",
+"building": "Langdell Hall",
+"faculty": [
+"Laura Weinrib"
+]
+},
+{
+"id": "8035",
+"title": "Consumer Protection Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Alexa Rosenbloom",
+"Sean Ahern"
+]
+},
+{
+"id": "2204",
+"title": "Consumer Protection Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "WCC3009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alexa Rosenbloom",
+"Sean Ahern"
+]
+},
+{
+"id": "2897",
+"title": "Contemporary Issues in Constitutional Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed, Thu 5 PM – 8:15 PM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Goodwin Liu"
+]
+},
+{
+"id": "1001-okediji",
+"title": "Contracts 1",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "WCC2009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Ruth Okediji"
+]
+},
+{
+"id": "1001-lessig",
+"title": "Contracts 4",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Lawrence Lessig"
+]
+},
+{
+"id": "1001-kennedy",
+"title": "Contracts 5",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 8 AM – 10 AM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Randall Kennedy"
+]
+},
+{
+"id": "1001-coates",
+"title": "Contracts 6",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"John Coates"
+]
+},
+{
+"id": "1001-elhauge",
+"title": "Contracts 7",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 3:50 PM – 5:10 PM",
+"room": "WCC2012",
+"building": "Wasserstein Hall",
+"faculty": [
+"Einer Elhauge"
+]
+},
+{
+"id": "2830",
+"title": "Controlling Shareholders",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Lucian Bebchuk",
+"Kobi Kastiel"
+]
+},
+{
+"id": "2042",
+"title": "Copyright",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "PND100",
+"building": "Pound Hall",
+"faculty": [
+"Rebecca Tushnet"
+]
+},
+{
+"id": "2043",
+"title": "Copyright and Trademark Litigation",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "GRS110",
+"building": "Griswold Hall",
+"faculty": [
+"Dale Cendali"
+]
+},
+{
+"id": "2362",
+"title": "Corporate and Capital Markets Law and Policy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3:30 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Lucian Bebchuk",
+"Kobi Kastiel"
+]
+},
+{
+"id": "2044",
+"title": "Corporate Finance",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Holger Spamann"
+]
+},
+{
+"id": "2048-fried",
+"title": "Corporations",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 1:30 PM – 3:30 PM",
+"room": "LAN225",
+"building": "Langdell Hall",
+"faculty": [
+"Jesse Fried"
+]
+},
+{
+"id": "2048-pargendler",
+"title": "Corporations",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 3:45 PM – 5:45 PM",
+"room": "WCC2009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Mariana Pargendler"
+]
+},
+{
+"id": "2048-spamann",
+"title": "Corporations",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 8 AM – 10 AM",
+"room": "LAN225",
+"building": "Langdell Hall",
+"faculty": [
+"Holger Spamann"
+]
+},
+{
+"id": "8002",
+"title": "Criminal Justice Institute: Criminal Defense Clinic",
+"term": "Fall 2026 – Winter 2027",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Dehlia Umunna"
+]
+},
+{
+"id": "2261",
+"title": "Criminal Justice Institute: Defense Theory and Practice",
+"term": "Fall 2026 – Winter 2027",
+"credits": 4.0,
+"mode": "Seminar",
+"when": "Tue, Wed 3:45 PM – 5:45 PM; Wed, Thu 1:45 PM – 3:45 PM",
+"room": "PND101",
+"building": "Pound Hall",
+"faculty": [
+"Dehlia Umunna",
+"Lia Monahon"
+]
+},
+{
+"id": "1002-crespo",
+"title": "Criminal Law 2",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3:30 PM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Andrew Crespo"
+]
+},
+{
+"id": "1002-rabb",
+"title": "Criminal Law 3",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Intisar Rabb"
+]
+},
+{
+"id": "1002-natapoff",
+"title": "Criminal Law 5",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC2012",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alexandra Natapoff"
+]
+},
+{
+"id": "2049",
+"title": "Criminal Procedure: Adjudication",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "HAU102",
+"building": "Hauser Hall",
+"faculty": [
+"Adriaan Lanni"
+]
+},
+{
+"id": "3296",
+"title": "Criminal Procedure: Survey",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Tue, Wed 10:15 AM – 12:15 PM",
+"room": "LAN272",
+"building": "Langdell Hall",
+"faculty": [
+"Richard Re"
+]
+},
+{
+"id": "8003",
+"title": "Criminal Prosecution Clinic",
+"term": "Fall 2026 – Winter 2027",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"John Corrigan"
+]
+},
+{
+"id": "2328",
+"title": "Criminal Prosecution Clinical Seminar",
+"term": "Fall 2026 – Winter 2027",
+"credits": 3.0,
+"mode": "Seminar",
+"when": "Thu 5 PM – 8:15 PM",
+"room": "",
+"building": "",
+"faculty": [
+"John Corrigan"
+]
+},
+{
+"id": "8043",
+"title": "Crimmigration Clinic",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Philip Torrey"
+]
+},
+{
+"id": "2597",
+"title": "Crimmigration: The Intersection of Criminal Law and Immigration Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Tue 10:15 AM – 12:15 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Philip Torrey",
+"Tiffany Lieu"
+]
+},
+{
+"id": "8004",
+"title": "Cyberlaw Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Christopher Bavitz"
+]
+},
+{
+"id": "2674",
+"title": "Cyberlaw Clinic: Technology Law & Policy Practice",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "LEW200",
+"building": "Lewis International Law Center",
+"faculty": [
+"Christopher Bavitz",
+"Mason Kortz",
+"Wendy Chu"
+]
+},
+{
+"id": "2445",
+"title": "Deals",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 1:30 PM – 3:30 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Guhan Subramanian"
+]
+},
+{
+"id": "3367",
+"title": "Debate on Ratification of the Constitution 1787-1788",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "HAU101",
+"building": "Hauser Hall",
+"faculty": [
+"Richard Parker"
+]
+},
+{
+"id": "8049",
+"title": "Democracy and the Rule of Law Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Larry Schwartztol"
+]
+},
+{
+"id": "3302",
+"title": "Democratic Innovations",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Lawrence Lessig"
+]
+},
+{
+"id": "3101",
+"title": "Digital Governance: Privacy, Artificial Intelligence and Information Technology",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alan Raul"
+]
+},
+{
+"id": "3364",
+"title": "Disability, Capacity, and Rights",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Matthew Smith"
+]
+},
+{
+"id": "2194",
+"title": "Dispute Systems Design Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"Sara Del Nido Budish"
+]
+},
+{
+"id": "2293",
+"title": "Drug Product Liability Litigation",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Peter Grossi"
+]
+},
+{
+"id": "2062",
+"title": "Economic Analysis of Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 8:30 AM – 10 AM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"Steven Shavell"
+]
+},
+{
+"id": "3306",
+"title": "Economic Tools of National Security",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Kristen Eichensehr"
+]
+},
+{
+"id": "8006",
+"title": "Education Law Clinic: Individual Representation",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Jodi Guinn"
+]
+},
+{
+"id": "2928",
+"title": "Election Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "PND100",
+"building": "Pound Hall",
+"faculty": [
+"Nicholas Stephanopoulos"
+]
+},
+{
+"id": "8053",
+"title": "Election Law Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Ruth Greenwood",
+"Nicholas Stephanopoulos"
+]
+},
+{
+"id": "3005",
+"title": "Election Law Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Ruth Greenwood"
+]
+},
+{
+"id": "2253",
+"title": "Empirical Law and Finance",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Mon 4 PM – 5:45 PM",
+"room": "GRS110",
+"building": "Griswold Hall",
+"faculty": [
+"Alma Cohen",
+"Lucian Bebchuk"
+]
+},
+{
+"id": "2708",
+"title": "Empirical Methods and Data Analysis for Lawyers",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3:30 PM",
+"room": "WCC5044",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alma Cohen"
+]
+},
+{
+"id": "2069",
+"title": "Employment Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "LAN225",
+"building": "Langdell Hall",
+"faculty": [
+"Benjamin Sachs"
+]
+},
+{
+"id": "8012",
+"title": "Employment Law Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Steve Churchill"
+]
+},
+{
+"id": "2070",
+"title": "Employment Law Workshop: Advocacy Skills",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Steve Churchill"
+]
+},
+{
+"id": "2650",
+"title": "Engaging China",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon, Tue 6 PM – 8 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"William Alford",
+"Steven Wang"
+]
+},
+{
+"id": "8008",
+"title": "Environmental Law and Policy Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Andrew Mergen"
+]
+},
+{
+"id": "2842",
+"title": "Environmental Law and Policy Clinical Seminar",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Andrew Mergen"
+]
+},
+{
+"id": "2076",
+"title": "Ethics, Economics and the Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Michael Sandel"
+]
+},
+{
+"id": "2079-brewer",
+"title": "Evidence",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Tue, Wed 3:45 PM – 5:45 PM",
+"room": "GRS110",
+"building": "Griswold Hall",
+"faculty": [
+"Scott Brewer"
+]
+},
+{
+"id": "2079-medwed",
+"title": "Evidence",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Thu, Fri 10:30 AM – 12 PM",
+"room": "LAN225",
+"building": "Langdell Hall",
+"faculty": [
+"Daniel Medwed"
+]
+},
+{
+"id": "2079-rubin",
+"title": "Evidence",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "PND101",
+"building": "Pound Hall",
+"faculty": [
+"Peter Rubin"
+]
+},
+{
+"id": "2079-schulman",
+"title": "Evidence",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 8 AM – 10 AM",
+"room": "WCC1010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Emily Schulman"
+]
+},
+{
+"id": "2079-whiting",
+"title": "Evidence",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "PND101",
+"building": "Pound Hall",
+"faculty": [
+"Alex Whiting"
+]
+},
+{
+"id": "3446",
+"title": "Executive Accountability",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Michael Dreeben"
+]
+},
+{
+"id": "2861",
+"title": "Facts and Lies",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"Patti Saris"
+]
+},
+{
+"id": "8032",
+"title": "Family Justice Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Marianna Yang",
+"Rebecca Greening"
+]
+},
+{
+"id": "2085",
+"title": "Family Justice Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Marianna Yang",
+"Rebecca Greening"
+]
+},
+{
+"id": "2086",
+"title": "Federal Courts and the Federal System",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 1:30 PM – 3:10 PM",
+"room": "LAN272",
+"building": "Langdell Hall",
+"faculty": [
+"Jack Goldsmith"
+]
+},
+{
+"id": "1006-waldock",
+"title": "First Year Legal Research and Writing 1A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "LAN225",
+"building": "Langdell Hall",
+"faculty": [
+"Katherine Waldock"
+]
+},
+{
+"id": "1006-zhang",
+"title": "First Year Legal Research and Writing 1B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Kevin Zhang"
+]
+},
+{
+"id": "1006-otachliska",
+"title": "First Year Legal Research and Writing 2A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "LAN272",
+"building": "Langdell Hall",
+"faculty": [
+"Dessie Otachliska"
+]
+},
+{
+"id": "1006-venook",
+"title": "First Year Legal Research and Writing 2B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Todd Venook"
+]
+},
+{
+"id": "1006-sack",
+"title": "First Year Legal Research and Writing 3A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "PND101",
+"building": "Pound Hall",
+"faculty": [
+"Daniel Sack"
+]
+},
+{
+"id": "1006-carrese",
+"title": "First Year Legal Research and Writing 3B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Hannah Carrese"
+]
+},
+{
+"id": "1006-gayleard",
+"title": "First Year Legal Research and Writing 4A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC2012",
+"building": "Wasserstein Hall",
+"faculty": [
+"Nina Gayleard"
+]
+},
+{
+"id": "1006-grenadier",
+"title": "First Year Legal Research and Writing 4B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCCB010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Brian Grenadier"
+]
+},
+{
+"id": "1006-manns",
+"title": "First Year Legal Research and Writing 5A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC2009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Andrew Manns"
+]
+},
+{
+"id": "1006-smith",
+"title": "First Year Legal Research and Writing 5B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "PND100",
+"building": "Pound Hall",
+"faculty": [
+"Ash Smith"
+]
+},
+{
+"id": "1006-rosen",
+"title": "First Year Legal Research and Writing 6A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Samuel Rosen"
+]
+},
+{
+"id": "1006-wang",
+"title": "First Year Legal Research and Writing 6B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"Carol Wang"
+]
+},
+{
+"id": "1006-tobin",
+"title": "First Year Legal Research and Writing 7A",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC1010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Susannah Tobin"
+]
+},
+{
+"id": "1006-mitchell",
+"title": "First Year Legal Research and Writing 7B",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Michael Mitchell"
+]
+},
+{
+"id": "2359",
+"title": "Food Law and Policy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Emily Broad Leib",
+"Gray Norton"
+]
+},
+{
+"id": "8038",
+"title": "Food Law and Policy Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Emily Broad Leib"
+]
+},
+{
+"id": "2316",
+"title": "Foreign Relations",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Wed, Thu 1:30 PM – 3 PM",
+"room": "PND101",
+"building": "Pound Hall",
+"faculty": [
+"Kristen Eichensehr"
+]
+},
+{
+"id": "2093",
+"title": "Fundamentals of Statistical Analysis",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Wed, Tue 10:30 AM – 12 PM",
+"room": "LEW214",
+"building": "Lewis International Law Center",
+"faculty": [
+"Arevik Avedian"
+]
+},
+{
+"id": "3313",
+"title": "Gender, Law, and Society in the Middle East and North Africa",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Salma Waheedi"
+]
+},
+{
+"id": "3243",
+"title": "Governing Digital Technologies",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "LEW214",
+"building": "Lewis International Law Center",
+"faculty": [
+"Jonathan Zittrain"
+]
+},
+{
+"id": "2103",
+"title": "Government Lawyer",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 10:15 AM – 12:15 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Jonathan Wroblewski"
+]
+},
+{
+"id": "8015",
+"title": "Government Lawyer: Attorney General Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"James Tierney"
+]
+},
+{
+"id": "8017",
+"title": "Government Lawyer: United States Attorney Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Jonathan Wroblewski"
+]
+},
+{
+"id": "3339",
+"title": "Graduate Student Workshop in Contracts and Organizations",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Wed 12 PM – 1:15 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Kathryn Spier",
+"Oliver Hart"
+]
+},
+{
+"id": "3419",
+"title": "Hard Cases",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 6 PM – 8 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Martha Minow"
+]
+},
+{
+"id": "8019",
+"title": "Harvard Dispute Systems Design Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Rachel Viscomi"
+]
+},
+{
+"id": "8020",
+"title": "Harvard Immigration and Refugee Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Sabrineh Ardalan",
+"Cindy Zapata"
+]
+},
+{
+"id": "8000",
+"title": "Harvard Legal Aid Bureau 2L",
+"term": "Fall 2026 – Spring 2027",
+"credits": 8.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Eloise Lawrence"
+]
+},
+{
+"id": "8010",
+"title": "Harvard Legal Aid Bureau 3L",
+"term": "Fall 2026 – Spring 2027",
+"credits": 8.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Eloise Lawrence"
+]
+},
+{
+"id": "2989",
+"title": "Health Care as a Civil Right",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3013",
+"building": "Wasserstein Hall",
+"faculty": [
+"Kevin Costello"
+]
+},
+{
+"id": "8033",
+"title": "Health Law and Policy Clinic of the Center for Health Law and Policy Innovation",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Carmel Shachar"
+]
+},
+{
+"id": "8034",
+"title": "Housing Law Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Julia Devanthery",
+"Maureen McDonagh"
+]
+},
+{
+"id": "2199",
+"title": "Housing Law Clinical Workshop",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Julia Devanthery",
+"Maureen McDonagh"
+]
+},
+{
+"id": "8058",
+"title": "Human Rights Entrepreneurs Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Tyler Giannini"
+]
+},
+{
+"id": "3427",
+"title": "Human Rights in the International Court of Justice",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "HAU103",
+"building": "Hauser Hall",
+"faculty": [
+"Gerald Neuman"
+]
+},
+{
+"id": "2510-crowe",
+"title": "Human Rights Lawyering in Action: Skills, Strategies, and Challenges",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"Anna Crowe"
+]
+},
+{
+"id": "2510-ossom",
+"title": "Human Rights Lawyering in Action: Skills, Strategies, and Challenges",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Aminta Ossom"
+]
+},
+{
+"id": "3002",
+"title": "Human Rights Litigation in U.S. Courts",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Tyler Giannini"
+]
+},
+{
+"id": "3063",
+"title": "Identity in American Literature of the 1940s",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Daniel Tarullo"
+]
+},
+{
+"id": "2115",
+"title": "Immigration and Refugee Advocacy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 10:15 AM – 12:15 PM",
+"room": "HAU105",
+"building": "Hauser Hall",
+"faculty": [
+"Cindy Zapata"
+]
+},
+{
+"id": "2466",
+"title": "Immigration Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 3:45 PM – 5:15 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Gerald Neuman"
+]
+},
+{
+"id": "3410",
+"title": "Independent Oversight Within the Federal Government",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 6 PM – 8 PM",
+"room": "LEW214",
+"building": "Lewis International Law Center",
+"faculty": [
+"Jack Goldsmith",
+"Michael Horowitz"
+]
+},
+{
+"id": "3426",
+"title": "Intellectual Property in the Life Sciences",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3013",
+"building": "Wasserstein Hall",
+"faculty": [
+"Janet Freilich"
+]
+},
+{
+"id": "3315",
+"title": "International Arbitration: Commercial",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 6 PM – 8 PM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Yas Banifatemi"
+]
+},
+{
+"id": "8021",
+"title": "International Human Rights Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Susan Farbstein"
+]
+},
+{
+"id": "2463",
+"title": "International Intellectual Property Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 3:45 PM – 5:15 PM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"Ruth Okediji"
+]
+},
+{
+"id": "3297",
+"title": "International Law and Global South Statecraft",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC4059",
+"building": "Wasserstein Hall",
+"faculty": [
+"Naz Modirzadeh"
+]
+},
+{
+"id": "3361",
+"title": "International Law, War, and Film",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Ioannis Kalpouzos"
+]
+},
+{
+"id": "2133",
+"title": "Introduction to Accounting",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Bala Dharan"
+]
+},
+{
+"id": "2134",
+"title": "Introduction to Advocacy: Civil Legal Aid Ethics, Theory, and Practice - Part 1",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Esme Caramello",
+"Elizabeth Tuttle-Newman"
+]
+},
+{
+"id": "2537",
+"title": "Introduction to Finance Concepts 4-Day Section",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Tue, Wed, Thu, Fri 1 PM – 4:15 PM",
+"room": "PND102",
+"building": "Pound Hall",
+"faculty": [
+"Bala Dharan"
+]
+},
+{
+"id": "2358",
+"title": "Islamic Law and the Anthropocene",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Kristen Stilt"
+]
+},
+{
+"id": "3258",
+"title": "Jewish Law and Critical Theory",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon, Tue 3:45 PM – 5:45 PM",
+"room": "WCC3009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Michal Bar-Asher Siegal"
+]
+},
+{
+"id": "3259",
+"title": "Jews, Christians, and Law at the Beginning",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 10:15 AM – 12:15 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"Michal Bar-Asher Siegal"
+]
+},
+{
+"id": "8022",
+"title": "Judicial Process in Trial Courts Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Barbara Berenson",
+"David Deakin"
+]
+},
+{
+"id": "2139",
+"title": "Judicial Process in Trial Courts Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Barbara Berenson",
+"David Deakin"
+]
+},
+{
+"id": "3394",
+"title": "Jurisprudence of Sports and Games",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Richard Re"
+]
+},
+{
+"id": "2082",
+"title": "Knowledge and Power in Science and Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon 6 PM – 8 PM",
+"room": "HAU102",
+"building": "Hauser Hall",
+"faculty": [
+"David Kennedy",
+"Sheila Jasanoff"
+]
+},
+{
+"id": "2304",
+"title": "Knowledge Institutions in Constitutional Democracies",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Vicki Jackson"
+]
+},
+{
+"id": "2845",
+"title": "Labor & Employment Lab",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC5044",
+"building": "Wasserstein Hall",
+"faculty": [
+"Benjamin Sachs"
+]
+},
+{
+"id": "3082",
+"title": "Land Use Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Tue, Wed 10:15 AM – 11:45 AM",
+"room": "WCC2012",
+"building": "Wasserstein Hall",
+"faculty": [
+"Maureen Brady"
+]
+},
+{
+"id": "2484",
+"title": "Law & Race: America's Ongoing Struggle with its Identity",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 11:45 AM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Stephanie Robinson"
+]
+},
+{
+"id": "2145",
+"title": "Law and Economic Development",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 11:45 AM",
+"room": "GRS110",
+"building": "Griswold Hall",
+"faculty": [
+"David Kennedy"
+]
+},
+{
+"id": "2146",
+"title": "Law and Economics",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 4 PM – 5:30 PM",
+"room": "HAU102",
+"building": "Hauser Hall",
+"faculty": [
+"Louis Kaplow"
+]
+},
+{
+"id": "2470",
+"title": "Law and Philosophy Workshop",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Christopher Lewis",
+"Zoe Johnson King"
+]
+},
+{
+"id": "2101",
+"title": "Law in Global Affairs",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 10:15 AM – 12:15 PM",
+"room": "HAU102",
+"building": "Hauser Hall",
+"faculty": [
+"David Kennedy"
+]
+},
+{
+"id": "2296",
+"title": "Laws of War",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Tue, Wed 10:15 AM – 12:15 PM",
+"room": "WCCB010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Naz Modirzadeh"
+]
+},
+{
+"id": "2275",
+"title": "Lawyering for Children & Youth Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC4063",
+"building": "Wasserstein Hall",
+"faculty": [
+"Crisanne Hazen"
+]
+},
+{
+"id": "2689",
+"title": "Legal Innovation Through Design Thinking",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Wed 6 PM – 7 PM; Mon 3:45 PM – 5:45 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"Scott Westfahl",
+"Daniel Yi"
+]
+},
+{
+"id": "2169-gordon-reed",
+"title": "Legal Profession",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Wed 3:45 PM – 5:15 PM",
+"room": "PND102",
+"building": "Pound Hall",
+"faculty": [
+"Annette Gordon-Reed"
+]
+},
+{
+"id": "2169-wacks",
+"title": "Legal Profession",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Thu, Fri 8:30 AM – 10 AM",
+"room": "PND101",
+"building": "Pound Hall",
+"faculty": [
+"Jamie Wacks"
+]
+},
+{
+"id": "2169-wilkins",
+"title": "Legal Profession",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"David Wilkins"
+]
+},
+{
+"id": "2169-hoffman",
+"title": "Legal Profession: Collaborative Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Thu 3:45 PM – 7 PM",
+"room": "WCC3018",
+"building": "Wasserstein Hall",
+"faculty": [
+"David Hoffman"
+]
+},
+{
+"id": "2541-mccann",
+"title": "Legal Research, Writing and Analysis I",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Michael McCann"
+]
+},
+{
+"id": "2541-mckinney",
+"title": "Legal Research, Writing and Analysis II A",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Mon 6 PM – 8 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alexandra McKinney"
+]
+},
+{
+"id": "2994",
+"title": "Legal Tools for Protecting Democracy and the Rule of Law in America",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC4063",
+"building": "Wasserstein Hall",
+"faculty": [
+"Larry Schwartztol",
+"Justin Florence"
+]
+},
+{
+"id": "1003-tarullo",
+"title": "Legislation and Regulation 1",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC1010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Daniel Tarullo"
+]
+},
+{
+"id": "1003-davies",
+"title": "Legislation and Regulation 2",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 8 AM – 10 AM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Susan Davies"
+]
+},
+{
+"id": "1003-doerfler",
+"title": "Legislation and Regulation 3",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 12:15 PM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Ryan Doerfler"
+]
+},
+{
+"id": "1003-freeman",
+"title": "Legislation and Regulation 4",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Fri 8 AM – 10 AM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"Jody Freeman"
+]
+},
+{
+"id": "1003-stephenson",
+"title": "Legislation and Regulation 7",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 8:30 AM – 9:50 AM",
+"room": "WCC1019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Matthew Stephenson"
+]
+},
+{
+"id": "3009",
+"title": "M&A and Governance Litigation",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Mon, Tue 3:45 PM – 5:45 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Jesse Fried",
+"Lori Will"
+]
+},
+{
+"id": "2578",
+"title": "Making Change When Change is Hard: the Law, Politics, and Policy of Social Change",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3 PM",
+"room": "WCC2012",
+"building": "Wasserstein Hall",
+"faculty": [
+"Samantha Power",
+"Cass Sunstein"
+]
+},
+{
+"id": "8026",
+"title": "Mediation Clinic",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Catherine Mondell"
+]
+},
+{
+"id": "3025",
+"title": "Mediation Clinical Seminar",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "HAU103",
+"building": "Hauser Hall",
+"faculty": [
+"Catherine Mondell"
+]
+},
+{
+"id": "2185",
+"title": "Mergers and Acquisitions Workshop: Boardroom Strategies and Deal Tactics",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"Mark Gordon",
+"Meng Lu"
+]
+},
+{
+"id": "2761",
+"title": "Misdemeanor Justice",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alexandra Natapoff"
+]
+},
+{
+"id": "2685",
+"title": "Modern Surveillance Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 1:30 PM – 3:30 PM",
+"room": "LEW202",
+"building": "Lewis International Law Center",
+"faculty": [
+"Richard Salgado"
+]
+},
+{
+"id": "2190",
+"title": "National Security Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3007",
+"building": "Wasserstein Hall",
+"faculty": [
+"James Baker"
+]
+},
+{
+"id": "2193",
+"title": "Natural Resources Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Tue 8 AM – 10 AM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"Robert Anderson"
+]
+},
+{
+"id": "3334",
+"title": "New Horizons in the Middle East",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 10:15 AM – 12:15 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Jesse Fried"
+]
+},
+{
+"id": "2439",
+"title": "New Technologies and the Law of War",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Ioannis Kalpouzos"
+]
+},
+{
+"id": "2156",
+"title": "Nonprofit Organizations: Law, Society, and Policy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Martha Minow",
+"Sridhar Prasad"
+]
+},
+{
+"id": "2487",
+"title": "Nuts and Bolts of Forming a Venture Capital Fund",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Wed 6 PM – 8 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Sarah Reed",
+"Robin Painter"
+]
+},
+{
+"id": "3449",
+"title": "Online Speech Governance",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Wed, Tue 10:30 AM – 12 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Monika Bickert"
+]
+},
+{
+"id": "2067",
+"title": "Organizing for Economic Justice in the New Economy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC5044",
+"building": "Wasserstein Hall",
+"faculty": [
+"Sharon Block"
+]
+},
+{
+"id": "2197",
+"title": "Patent Law",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Thu, Fri 10:15 AM – 11:45 AM",
+"room": "WCCB010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Louis Tompros"
+]
+},
+{
+"id": "3121",
+"title": "Political Dialogue in Polarized Times",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Neil McGaraghan",
+"Morgan Franklin"
+]
+},
+{
+"id": "2630",
+"title": "Political Economy and Law?",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Thu 1:30 PM – 3:30 PM",
+"room": "HAU104",
+"building": "Hauser Hall",
+"faculty": [
+"David Kennedy"
+]
+},
+{
+"id": "2911",
+"title": "Popular Sovereignty and Constituent Power",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Sanford Levinson"
+]
+},
+{
+"id": "1004-mann",
+"title": "Property 1",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 3:50 PM – 5:10 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Bruce Mann"
+]
+},
+{
+"id": "1004-brady",
+"title": "Property 3",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCC1010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Maureen Brady"
+]
+},
+{
+"id": "1004-infranca",
+"title": "Property 5",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Wed 10:15 AM – 12:15 PM",
+"room": "WCC2004",
+"building": "Wasserstein Hall",
+"faculty": [
+"John Infranca"
+]
+},
+{
+"id": "2497",
+"title": "Public Health Law and Policy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Carmel Shachar"
+]
+},
+{
+"id": "2212",
+"title": "Public International Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "WCCB015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Idriss Fofana"
+]
+},
+{
+"id": "2266",
+"title": "Public Policy Issues Concerning Private Equity and Other Alternative Assets",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Wed 6 PM – 8 PM",
+"room": "WCC4063",
+"building": "Wasserstein Hall",
+"faculty": [
+"John Finley"
+]
+},
+{
+"id": "2398",
+"title": "Public Problems: Advice, Strategy, and Analysis",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "HAU105",
+"building": "Hauser Hall",
+"faculty": [
+"David Barron",
+"Archon Fung",
+"Sarah Wald"
+]
+},
+{
+"id": "8060",
+"title": "Race & Law Clinic",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Guy-Uriel Charles",
+"Michelle Leung"
+]
+},
+{
+"id": "3384",
+"title": "Race & Law Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 10:15 AM – 12:15 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Michelle Leung"
+]
+},
+{
+"id": "2215",
+"title": "Race Relations Law: 1776-1863",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue 1:30 PM – 3 PM",
+"room": "HAU102",
+"building": "Hauser Hall",
+"faculty": [
+"Randall Kennedy"
+]
+},
+{
+"id": "2792",
+"title": "Reading the Federalist in the 21st Century",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Mon 6 PM – 8 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Sanford Levinson"
+]
+},
+{
+"id": "8055",
+"title": "Religious Freedom Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Josh McDaniel"
+]
+},
+{
+"id": "3064",
+"title": "Religious Freedom Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC5048",
+"building": "Wasserstein Hall",
+"faculty": [
+"Josh McDaniel"
+]
+},
+{
+"id": "2157",
+"title": "Research Seminar in Law, Economics, and Organizations",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 12:45 PM – 2:15 PM",
+"room": "HAU105",
+"building": "Hauser Hall",
+"faculty": [
+"Louis Kaplow",
+"Lucian Bebchuk",
+"Kathryn Spier"
+]
+},
+{
+"id": "2654",
+"title": "Restorative and Transformative Justice",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 3:45 PM – 5:45 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Adriaan Lanni"
+]
+},
+{
+"id": "2226",
+"title": "Sex Equality",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 6 PM – 8 PM",
+"room": "LAN272",
+"building": "Langdell Hall",
+"faculty": [
+"Catharine MacKinnon"
+]
+},
+{
+"id": "2993",
+"title": "Special Education Advocacy for Students Impacted by Trauma",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Jodi Guinn"
+]
+},
+{
+"id": "2229",
+"title": "Sports and the Law: Examining the Legal History and Evolution of America's Three \"Major League\" Sports: MLB, NFL and NBA",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 1:30 PM – 3:30 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Peter Carfagna"
+]
+},
+{
+"id": "2349",
+"title": "Sports Law: Advanced Contract Drafting",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Wed 1:30 PM – 3:30 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"Peter Carfagna"
+]
+},
+{
+"id": "2181",
+"title": "State and Local Government Law",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 1:30 PM – 2:50 PM",
+"room": "WCC1023",
+"building": "Wasserstein Hall",
+"faculty": [
+"Nikolas Bowie"
+]
+},
+{
+"id": "2428",
+"title": "State Constitutionalism",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon, Tue 1:30 PM – 3:30 PM",
+"room": "LEW214",
+"building": "Lewis International Law Center",
+"faculty": [
+"Caitlin Halligan",
+"Michael Garcia"
+]
+},
+{
+"id": "2806",
+"title": "Tax Law, Finance, and Strategic Planning",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Wed 6 PM – 8 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Thomas Brennan"
+]
+},
+{
+"id": "8045",
+"title": "Tax Litigation Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Audrey Patten"
+]
+},
+{
+"id": "2822",
+"title": "Tax Litigation Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Audrey Patten"
+]
+},
+{
+"id": "2234",
+"title": "Taxation",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Tue, Wed 3:45 PM – 5:45 PM",
+"room": "LAN272",
+"building": "Langdell Hall",
+"faculty": [
+"Mihir Desai"
+]
+},
+{
+"id": "2274",
+"title": "Taxation of Business Corporations",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 10:20 AM – 11:40 AM",
+"room": "GRS110",
+"building": "Griswold Hall",
+"faculty": [
+"Thomas Brennan"
+]
+},
+{
+"id": "3383",
+"title": "The \"Central Park Five\" Case: Race, Crime, Media, and Justice",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Alan Jenkins"
+]
+},
+{
+"id": "3173",
+"title": "The Constitution in American Culture",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "Mon 12:45 PM – 3:45 PM",
+"room": "PND100",
+"building": "Pound Hall",
+"faculty": [
+"Jill Lepore"
+]
+},
+{
+"id": "3430",
+"title": "The Federalist Papers",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Danielle Allen"
+]
+},
+{
+"id": "3393",
+"title": "The International Court of Justice and the Law of Armed Conflict and the Use of Force",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Wed 6 PM – 8 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Daniel Levine-Spound"
+]
+},
+{
+"id": "3371",
+"title": "The Jurisprudence of Race and the Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 6 PM – 8 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Kenneth Mack"
+]
+},
+{
+"id": "3079",
+"title": "The Lincoln-Douglas Debates: In the Turbulence of History",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "HAU101",
+"building": "Hauser Hall",
+"faculty": [
+"Richard Parker"
+]
+},
+{
+"id": "3109",
+"title": "The New Supreme Court: changing views on the fundamental structure of government",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC4063",
+"building": "Wasserstein Hall",
+"faculty": [
+"W. Neil Eggleston"
+]
+},
+{
+"id": "3288",
+"title": "The Past and Future of the Music Business",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 6 PM – 8 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Allen Ferrell",
+"Kenneth Kaufman"
+]
+},
+{
+"id": "3141",
+"title": "The Role of the Judiciary in a Democracy",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue, Wed 3:45 PM – 5:45 PM",
+"room": "LEW214",
+"building": "Lewis International Law Center",
+"faculty": [
+"Rosalie Silberman Abella"
+]
+},
+{
+"id": "2237",
+"title": "The Role of the State Attorney General",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon 1:30 PM – 3:30 PM",
+"room": "WCC3019",
+"building": "Wasserstein Hall",
+"faculty": [
+"James Tierney",
+"Peter Brann"
+]
+},
+{
+"id": "3202",
+"title": "The United States Supreme Court",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "HAU102",
+"building": "Hauser Hall",
+"faculty": [
+"Cass Sunstein",
+"Stephen Breyer"
+]
+},
+{
+"id": "1005-goldberg",
+"title": "Torts 2",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Tue, Wed 10:15 AM – 12:15 PM",
+"room": "WCC1010",
+"building": "Wasserstein Hall",
+"faculty": [
+"John C. Goldberg",
+"Gabriella Blum"
+]
+},
+{
+"id": "1005-lazarus",
+"title": "Torts 4",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Mon, Tue, Wed 10:20 AM – 11:40 AM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Richard Lazarus"
+]
+},
+{
+"id": "1005-hanson",
+"title": "Torts 6",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Wed, Thu, Fri 1:30 PM – 3:10 PM",
+"room": "WCC2012",
+"building": "Wasserstein Hall",
+"faculty": [
+"Jon Hanson"
+]
+},
+{
+"id": "3425",
+"title": "Trade Secret Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Thu 3:45 PM – 5:45 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"Adam Gershenson"
+]
+},
+{
+"id": "2247",
+"title": "Transactional Law Clinical Workshop",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCCB010",
+"building": "Wasserstein Hall",
+"faculty": [
+"Noel Roycroft"
+]
+},
+{
+"id": "8031",
+"title": "Transactional Law Clinics",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Noel Roycroft"
+]
+},
+{
+"id": "2249",
+"title": "Trial Advocacy Workshop",
+"term": "Fall 2026",
+"credits": 3.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Ronald Sullivan",
+"Dehlia Umunna",
+"Brandi Harden"
+]
+},
+{
+"id": "3452",
+"title": "Tribal Law",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 3:45 PM – 5:45 PM",
+"room": "WCC3008",
+"building": "Wasserstein Hall",
+"faculty": [
+"William Allread"
+]
+},
+{
+"id": "2250",
+"title": "Trusts and Estates",
+"term": "Fall 2026",
+"credits": 4.0,
+"mode": "Course",
+"when": "Tue, Mon 10:15 AM – 12:15 PM",
+"room": "LAN225",
+"building": "Langdell Hall",
+"faculty": [
+"Robert Sitkoff"
+]
+},
+{
+"id": "8039",
+"title": "Veterans Law and Disability Benefits Clinic",
+"term": "Fall 2026",
+"credits": 5.0,
+"mode": "Clinic",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Daniel Nagin",
+"Dana Montalto"
+]
+},
+{
+"id": "2520",
+"title": "Veterans Law and Disability Benefits Clinical Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Tue 1:30 PM – 3:30 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Daniel Nagin",
+"Dana Montalto"
+]
+},
+{
+"id": "2254",
+"title": "White Collar Criminal Law and Procedure",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Course",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC1015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Antonia Apps",
+"Sarah Eddy"
+]
+},
+{
+"id": "3500-gregory",
+"title": "Writing Group: Children's Law and Policy",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Michael Gregory"
+]
+},
+{
+"id": "3500-alford",
+"title": "Writing Group: Comparative Law, International Law, or Legal History Involving East Asia",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"William Alford"
+]
+},
+{
+"id": "3500-steiker",
+"title": "Writing Group: Criminal Law, Procedure, and Policy",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3009",
+"building": "Wasserstein Hall",
+"faculty": [
+"Carol Steiker"
+]
+},
+{
+"id": "3500-jackson",
+"title": "Writing Group: Financial Regulation, Consumer Financial Protection, Digital Assets, Federal Budget Policy, Entitlement Reform, and Related Topics",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Wed 8 AM – 10 AM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Howell Jackson"
+]
+},
+{
+"id": "3500-weinrib",
+"title": "Writing Group: Freedom of Speech",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Course",
+"when": "Fri 1:30 PM – 3:30 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Laura Weinrib"
+]
+},
+{
+"id": "3500-bowie",
+"title": "Writing Group: How Does Change Happen?",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC5044",
+"building": "Wasserstein Hall",
+"faculty": [
+"Nikolas Bowie"
+]
+},
+{
+"id": "3500-renan",
+"title": "Writing Group: Issues in Public Law",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 6 PM – 8 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Daphna Renan"
+]
+},
+{
+"id": "3500-brady",
+"title": "Writing Group: Property, Land Use, and Local Government",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Wed 8 AM – 10 AM",
+"room": "",
+"building": "",
+"faculty": [
+"Maureen Brady"
+]
+},
+{
+"id": "3500-modirzadeh",
+"title": "Writing Group: Public International Law; Laws of War; Counterterrorism; United Nations and International Law",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Wed 8 AM – 10 AM",
+"room": "WCC3034",
+"building": "Wasserstein Hall",
+"faculty": [
+"Naz Modirzadeh"
+]
+},
+{
+"id": "3500-mcdaniel",
+"title": "Writing Group: Religious Freedom",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC5048",
+"building": "Wasserstein Hall",
+"faculty": [
+"Josh McDaniel"
+]
+},
+{
+"id": "3500-stephenson",
+"title": "Writing Group: Statutory Interpretation, Legislative Process, and Administrative Law",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Thu 6 PM – 8 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Matthew Stephenson"
+]
+},
+{
+"id": "3500-brennan",
+"title": "Writing Group: Taxation",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Tue 6 PM – 8 PM",
+"room": "",
+"building": "",
+"faculty": [
+"Thomas Brennan"
+]
+},
+{
+"id": "3500-bavitz",
+"title": "Writing Group: Technology Law and Policy",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "Mon 6 PM – 8 PM",
+"room": "WCC3038",
+"building": "Wasserstein Hall",
+"faculty": [
+"Christopher Bavitz"
+]
+},
+{
+"id": "3500-sachs",
+"title": "Writing Group: The Law of Work and the Law of Organizing",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Benjamin Sachs"
+]
+},
+{
+"id": "3500-hanson",
+"title": "Writing Group: The Problem of Corporate Power",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Jon Hanson"
+]
+},
+{
+"id": "3500-doerfler",
+"title": "Writing Group: The Role of Courts",
+"term": "Fall 2026 – Spring 2027",
+"credits": 1.0,
+"mode": "Course",
+"when": "",
+"room": "",
+"building": "",
+"faculty": [
+"Ryan Doerfler"
+]
+},
+{
+"id": "3331",
+"title": "Youth Advocacy & Policy Seminar",
+"term": "Fall 2026",
+"credits": 2.0,
+"mode": "Seminar",
+"when": "Mon 3:45 PM – 5:45 PM",
+"room": "WCC3036",
+"building": "Wasserstein Hall",
+"faculty": [
+"Crisanne Hazen",
+"Jodi Guinn"
+]
+},
+{
+"id": "3065",
+"title": "Youth, Privacy, and Digital Citizenship",
+"term": "Fall 2026",
+"credits": 1.0,
+"mode": "Reading Group",
+"when": "Wed 6 PM – 8 PM",
+"room": "WCC3015",
+"building": "Wasserstein Hall",
+"faculty": [
+"Leah Plunkett"
+]
+}
+]
+}

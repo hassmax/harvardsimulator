@@ -1910,6 +1910,8 @@ $('#playClass').onclick = () => { begin('free'); toggleClasses(true); };
 $('#classBtn').onclick = () => { if (gameStarted && $('#pause').classList.contains('hidden')) toggleClasses(); };
 $('#leaveBtn').onclick = () => leaveClass();
 $('#closeClasses').onclick = () => toggleClasses(false);
+$('#classSearch').addEventListener('input', () => renderClassList());
+$('#classSearch').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); toggleClasses(false); } e.stopPropagation(); });
 $('#toClasses').onclick = () => { togglePause(false); toggleClasses(true); };
 $('#toMenu').onclick = () => { togglePause(false); paused = true; buildMenu(); $('#start').classList.remove('hidden'); };
 $('#again').onclick = () => { $('#finish').classList.add('hidden'); paused = false; startRun(run.id); };
@@ -1999,6 +2001,7 @@ function onNetMessage(topic, buf) {
     NET.lastQ.set(id, m.q);
     const r = getRemote(id);
     const [x, y, z, f, sp, flags, sw, nm] = d;
+    ensureRoomAt(x, z);
     if (!r.known || (typeof nm === 'string' && cleanName(nm) !== r.name)) applyProfile(r, { n: typeof nm === 'string' ? nm : r.name, c: SWEATERS[sw] ? sw : r.sweater, p: 1 });
     r.tgt = { x, y, z, f }; r.speed = sp; r.biking = !!(flags & 1); r.swim = !!(flags & 2); r.seen = performance.now();
     if (r.cur.y < -50) Object.assign(r.cur, r.tgt);
@@ -2006,6 +2009,7 @@ function onNetMessage(topic, buf) {
     return;
   }
   if (kind === 'p') {
+    if (d && typeof d.p === 'string' && !PROFS[d.p] && pairByKey.has(d.p)) ensureRoom(pairByKey.get(d.p));
     if (!d || !PROFS[d.p] || typeof d.a !== 'string') return;
     const to = cleanName(d.to), a = d.a.slice(0, 1200);
     profSay(d.p, a); profChatLine(d.p, to, a);
@@ -2215,7 +2219,8 @@ function openProf(id) {
   const pr = PROFS[id]; profOpen = id; keys.clear();
   $('#profName').textContent = pr.name;
   const log = $('#profLog'); log.innerHTML = '';
-  $('#profCourse').textContent = pr.course ? `${pr.course.title} · Fall 2026` : '';
+  $('#profCourse').textContent = pr.course ? `${pr.course.title} · ${pr.course.term || 'Fall 2026'}` : '';
+  $('#profInput').placeholder = pr.course ? `Ask ${pr.short} a question…` : 'Ask about the study…';
   if (pr.course) {
     profLogLine('note', `This is an AI character, not ${pr.name}, and this isn't the real course. It can talk through the subject in general terms; for the syllabus, readings and logistics, use the official course page.`);
     if (!pr.hist.length) profLogLine('a', `Welcome to ${pr.course.title}${settings.name ? ', ' + cleanName(settings.name) : ''}. What would you like to discuss?`);
@@ -2266,15 +2271,29 @@ $('#profInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.p
    front with three green chalkboards, curved desks, globe pendant lights). Rooms are built far outside the
    campus map; selecting a class teleports you in. The professor at the lectern is an AI stand-in.
    Courses and times: Harvard Law School 2026-27 course catalog. */
-const CLASSES = [
-  { id: 'feldman-advcon', prof: 'feldman', title: 'Advanced Constitutional Law', when: 'Th, F 1:30–3:30pm', credits: '4 credits', room: 'austin' },
-  { id: 'feldman-firstamend', prof: 'feldman', title: 'Constitutional Law: First Amendment', when: 'See the catalog for times', credits: '', room: 'austin' },
-  { id: 'feldman-halakhah', prof: 'feldman', title: 'Advanced Topics in Jewish Law: Technology and Halakhah', when: 'Th 6:00–8:00pm', credits: 'Reading group, 1 credit', room: 'austin' },
-  { id: 'eichensehr-foreign', prof: 'eichensehr', title: 'Foreign Relations', when: 'W, Th 1:30–3:00pm', credits: '3 credits', room: 'wasserstein' },
-  { id: 'weinrib-firstamend', prof: 'weinrib', title: 'Constitutional Law: First Amendment', when: 'Ends before Thanksgiving; see the catalog for times', credits: '', room: 'wasserstein' },
-  { id: 'weinrib-speech', prof: 'weinrib', title: 'Writing Group: Freedom of Speech', when: 'See the catalog for times', credits: 'Writing group', room: 'wasserstein' },
-];
-const ROOM_NAMES = { austin: 'Austin Hall classroom', wasserstein: 'Wasserstein Hall classroom' };
+// Every Fall 2026 offering and its faculty, from the HLS 2026-27 course catalog (data/courses.json, built by
+// tools/build_courses.py). Each (course, professor) pair gets its own classroom, built the first time anyone enters.
+let CLASS_PAIRS = [];                 // [{ key, course, faculty, slug, style, idx }]
+const pairByKey = new Map();
+const slugify = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const LEGACY = { 'noah-feldman': 'feldman', 'kristen-eichensehr': 'eichensehr', 'laura-weinrib': 'weinrib' };
+function setupClasses(courses) {
+  const pairs = [];
+  for (const c of courses) for (const f of c.faculty) {
+    const slug = slugify(f);
+    // Feldman's classes are in Austin (and anything the catalog places in Austin); everything else uses the Wasserstein room
+    const style = (c.building === 'Austin Hall' || slug === 'noah-feldman') ? 'austin' : 'wasserstein';
+    pairs.push({ key: `c:${c.id}:${slug}`, course: c, faculty: f, slug, style });
+  }
+  pairs.sort((a, b) => a.key < b.key ? -1 : 1);
+  pairs.forEach((p, i) => { p.idx = i; pairByKey.set(p.key, p); });
+  CLASS_PAIRS = pairs;
+}
+const lastName = n => n.split(' ').slice(-1)[0];
+const roomLabel = pr => pr.course.room ? `${pr.course.building || 'Classroom'} ${pr.course.room.replace(/^([A-Z]+)/, '$1 ')}` : (pr.style === 'austin' ? 'Austin Hall classroom' : 'Wasserstein Hall classroom');
+// deterministic room slot far outside the campus: 10 columns x N rows
+const ROOM_SLOT = idx => ({ cx: 2600 + (idx % 10) * 38, cz: -2600 + Math.floor(idx / 10) * 34 });
+function hashColor(str, list) { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return list[h % list.length]; }
 const RW = 26, RD = 20, RH = 6;
 const classrooms = [];
 function roomAt(x, z) { for (const r of classrooms) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return r; return null; }
@@ -2378,12 +2397,14 @@ function slab(shape, y0, h, mat, shadow = true) {
   geo.rotateX(-Math.PI / 2); geo.translate(0, y0, 0);
   const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m;
 }
-function buildClassrooms() {
+function ensureRoom(pair) {
+  const have = classrooms.find(r => r.pair === pair); if (have) return have;
   const T = classroomTextures();
-  CLASSES.forEach((cls, i) => {
-    const style = cls.room, cx = 2600, cz = -330 + i * 60;
+  {
+    const cls = { id: pair.key, title: pair.course.title, when: [pair.course.term, pair.course.when].filter(Boolean).join(' · ') };
+    const style = pair.style, { cx, cz } = ROOM_SLOT(pair.idx);
     const x0 = cx - RW / 2, x1 = cx + RW / 2, z0 = cz - RD / 2, z1 = cz + RD / 2;
-    const R = { cls, style, name: ROOM_NAMES[style], x0, x1, z0, z1, doors: [], spawn: null };
+    const R = { cls, pair, style, name: roomLabel(pair), x0, x1, z0, z1, doors: [], spawn: null };
     classrooms.push(R);
     const austin = style === 'austin';
     const wood = M(austin ? 0x9b6b3e : 0xa8743f, { roughness: .6 });
@@ -2418,7 +2439,7 @@ function buildClassrooms() {
       const dxw = cx + sx * 11.4;
       plain(.7, .26, dxw, 2.65, z0 + .06, 0, new THREE.MeshStandardMaterial({ map: T.exit, emissive: 0xffffff, emissiveMap: T.exit, emissiveIntensity: 1 }));
       R.doors.push([dxw, z0 + .9]);
-      LANDMARKS.push({ name: 'Exit', key: '', info: 'Press E to leave class and go back outside.', x: dxw, z: z0 + .9, r: 2.8, ly: 3, prof: 'door' });
+      addHiddenLandmark({ name: 'Exit', key: '', info: 'Press E to leave class and go back outside.', x: dxw, z: z0 + .9, r: 2.8, ly: 3, prof: 'door' });
     }
     // tiered floor, curved rows of desks and chairs
     const C = { x: cx, z: z0 + 1.6 }, step = austin ? .3 : .4, Rs = [5.2, 7.6, 10, 12.4, 14.8], TR = 1.25;
@@ -2461,42 +2482,74 @@ function buildClassrooms() {
     box(3.4, .78, 1.0, wood, cx + 3.6, .39, z0 + 3.4); box(3.5, .05, 1.1, deskTop, cx + 3.6, .8, z0 + 3.4);
     addOBB(cx + 3.6, z0 + 3.4, 0, 3.4, 1.0);
     // the professor, at the lectern
-    const base = PROFS[cls.prof], key = `${cls.prof}:${cls.id}`;
-    const pr = PROFS[key] = { name: base.name, short: base.short, coat: base.coat, hair: base.hair, api: cls.prof, course: cls,
+    const legacy = PROFS[LEGACY[pair.slug]], key = pair.key;
+    const coat = legacy?.coat ?? hashColor(pair.faculty + 'c', [0x2b3440, 0x3d2a45, 0x1f3a33, 0x4a3b2a, 0x2a2a2a, 0x5a1a2a, 0x24355e, 0x6b6b6b]);
+    const hair = legacy?.hair ?? hashColor(pair.faculty + 'h', HAIR.concat([0x9a9a9a, 0xd8d8d8]));
+    const pr = PROFS[key] = { name: `Prof. ${pair.faculty}`, short: `Prof. ${lastName(pair.faculty)}`, coat, hair, api: pair.slug, course: { ...pair.course, id: pair.course.id, title: pair.course.title },
       hist: [], busy: false, p: null, tag: null, bubble: null, bubbleT: 0, x: cx, z: z0 + 2.3, f: 0 };
-    pr.p = makePerson(pr.coat, { skin: 0xe0b48e, hair: pr.hair, pants: 0x2a2a2a });
+    pr.p = makePerson(pr.coat, { skin: legacy ? 0xe0b48e : hashColor(pair.faculty + 's', SKIN), hair: pr.hair, pants: 0x2a2a2a });
     box(.3, .14, .02, MAT.white, 0, .6, .16, pr.p.hips); box(.09, .4, .02, M(0xa51c30), 0, .38, .165, pr.p.hips);
     pr.p.g.position.set(pr.x, 0, pr.z); scene.add(pr.p.g); addOBB(pr.x, pr.z, 0, .8, .8);
     pr.tag = document.createElement('div'); pr.tag.className = 'tag prof'; pr.tag.innerHTML = `${pr.short}<i>AI</i>`; pr.tag.style.display = 'none'; document.body.appendChild(pr.tag);
-    LANDMARKS.push({ name: `${pr.short} (AI)`, key: '', info: `An AI stand-in for ${pr.name}, teaching ${cls.title}. Not the real professor. Press E to ask a question.`, x: pr.x, z: pr.z, r: 7.5, ly: 3, prof: key });
+    addHiddenLandmark({ name: `${pr.short} (AI)`, key: '', info: `An AI stand-in for ${pr.name}, teaching ${cls.title}. Not the real professor. Press E to ask a question.`, x: pr.x, z: pr.z, r: 7.5, ly: 3, prof: key });
     R.prof = key;
     R.spawn = [cx, C.z + 11.2];
-  });
+    return R;
+  }
+}
+// landmarks added after boot need a (hidden) tag element too, since tags are indexed alongside LANDMARKS
+function addHiddenLandmark(l) {
+  LANDMARKS.push(l);
+  if (lmTags.length === LANDMARKS.length - 1) { const d = document.createElement('div'); d.className = 'tag lm'; d.style.display = 'none'; document.body.appendChild(d); lmTags.push(d); }
+}
+// a classroom that another player is standing in: build it so we see them in it
+function ensureRoomAt(x, z) {
+  if (x < 2500) return;
+  const idx = Math.round((x - 2600) / 38) + Math.round((z + 2600) / 34) * 10;
+  const pair = CLASS_PAIRS[idx]; if (pair) ensureRoom(pair);
 }
 function renderClassList() {
-  const el = $('#classList'); el.innerHTML = '';
-  for (const pid of ['feldman', 'eichensehr', 'weinrib']) {
-    const base = PROFS[pid], block = document.createElement('div'); block.className = 'profblock';
-    const h = document.createElement('h3'); h.textContent = base.name + ' ';
+  const el = $('#classList'), q = ($('#classSearch').value || '').trim().toLowerCase();
+  el.innerHTML = '';
+  // group by professor, alphabetical by last name
+  const byProf = new Map();
+  for (const p of CLASS_PAIRS) {
+    const hay = `${p.faculty} ${p.course.title} ${p.course.room}`.toLowerCase();
+    if (q && !q.split(/\s+/).every(w => hay.includes(w))) continue;
+    if (!byProf.has(p.faculty)) byProf.set(p.faculty, []);
+    byProf.get(p.faculty).push(p);
+  }
+  const names = [...byProf.keys()].sort((a, b) => lastName(a).localeCompare(lastName(b)) || a.localeCompare(b));
+  $('#classCount').textContent = q ? `${names.length} professor${names.length === 1 ? '' : 's'} match` : `${names.length} professors · ${new Set(CLASS_PAIRS.map(p => p.course.id)).size} courses`;
+  const frag = document.createDocumentFragment();
+  for (const n of names) {
+    const block = document.createElement('div'); block.className = 'profblock';
+    const h = document.createElement('h3'); h.textContent = `Prof. ${n} `;
     const ai = document.createElement('span'); ai.className = 'ai'; ai.textContent = 'AI stand-in'; h.append(ai); block.append(h);
-    for (const c of CLASSES.filter(c => c.prof === pid)) {
-      const row = document.createElement('div'); row.className = 'classrow';
+    for (const p of byProf.get(n)) {
+      const c = p.course, row = document.createElement('div'); row.className = 'classrow';
       const info = document.createElement('div'), t = document.createElement('b'), m = document.createElement('span');
-      t.textContent = c.title; m.textContent = [c.when, c.credits, ROOM_NAMES[c.room]].filter(Boolean).join(' · '); info.append(t, m);
-      const btn = document.createElement('button'); btn.className = 'btn small primary'; btn.type = 'button'; btn.textContent = 'Go to class'; btn.onclick = () => goToClass(c);
+      t.textContent = c.title;
+      const others = c.faculty.length > 1 ? `with ${c.faculty.filter(f => f !== n).map(lastName).join(', ')}` : '';
+      m.textContent = [c.term !== 'Fall 2026' ? c.term : '', c.when, c.room ? c.room.replace(/^([A-Z]+)/, '$1 ') : '', c.mode, others].filter(Boolean).join(' · ');
+      info.append(t, m);
+      const btn = document.createElement('button'); btn.className = 'btn small primary'; btn.type = 'button'; btn.textContent = 'Go to class'; btn.onclick = () => goToClass(p);
       row.append(info, btn); block.append(row);
     }
-    el.append(block);
+    frag.append(block);
   }
+  if (!names.length) { const e = document.createElement('p'); e.className = 'sub'; e.textContent = 'No matching professors or courses.'; frag.append(e); }
+  el.append(frag);
 }
 function toggleClasses(force) {
   const el = $('#classes'), show = force ?? el.classList.contains('hidden');
   if (show) renderClassList();
   el.classList.toggle('hidden', !show); keys.clear();
+  if (show) setTimeout(() => $('#classSearch').focus(), 0);
   paused = show || !$('#pause').classList.contains('hidden') || !$('#bigmap').classList.contains('hidden');
 }
-function goToClass(cls) {
-  const R = classrooms.find(r => r.cls.id === cls.id); if (!R) return;
+function goToClass(pair) {
+  const R = ensureRoom(pair), cls = R.cls; if (!R) return;
   toggleClasses(false); if (profOpen) closeProf();
   if (run.active) endRun();
   P.biking = false; bike.visible = false; P.speed = 0; P.vy = 0;
@@ -2508,8 +2561,8 @@ function goToClass(cls) {
 function leaveClass() {
   const R = roomAt(P.x, P.z); if (!R) return;
   if (profOpen) closeProf();
-  const l = lmByName(R.style === 'austin' ? 'Austin Hall' : 'Wasserstein Hall');
-  if (l) { const a = R.style === 'austin' ? approachPoint(l, l.x, l.z + 40) : approachPoint(l, l.x - 40, l.z); teleport(a.x, a.z); }
+  const l = lmByName(R.style === 'austin' ? 'Austin Hall' : (R.pair.course.building && lmByName(R.pair.course.building) ? R.pair.course.building : 'Wasserstein Hall'));
+  if (l) { const a = l.name === 'Austin Hall' ? approachPoint(l, l.x, l.z + 40) : l.name === 'Wasserstein Hall' ? approachPoint(l, l.x - 40, l.z) : approachPoint(l, l.x, l.z + 40); teleport(a.x, a.z); }
   else teleport(SPAWN.x, SPAWN.z);
   cam.dist = innerWidth < 600 ? 12 : 9;
   toast(`You left ${R.cls.title}.`, 1800);
@@ -2522,7 +2575,9 @@ loop();
 startNet();
 (async () => {
   try {
-    const data = await (await fetch('data/campus.json')).json();
+    const VER = new URL(import.meta.url).search; // ?v=<commit> on the deployed site, so data and code always match
+    const [data, courseData] = await Promise.all([fetch('data/campus.json' + VER).then(r => r.json()), fetch('data/courses.json' + VER).then(r => r.json()).catch(() => ({ courses: [] }))]);
+    setupClasses(courseData.courses || []);
     await new Promise(r => setTimeout(r, 30));
     buildWorld(data);
     LANDMARKS = BLURBS.filter(([, key]) => LM[key]).map(([name, key, info]) => {
@@ -2534,7 +2589,6 @@ startNet();
     drawBase();
     buildNPCs();
     buildProfessors(data.features || {});
-    buildClassrooms();
     lmTags.push(...LANDMARKS.slice(lmTags.length).map(l => { const d = document.createElement('div'); d.className = 'tag lm'; d.textContent = l.name; d.style.display = 'none'; document.body.appendChild(d); return d; }));
     const gate = data.features?.johnston, st = LM['John Harvard Statue'];
     if (gate && st) {

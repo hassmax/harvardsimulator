@@ -25,11 +25,25 @@ Walk up and press `E` to ask them about the study, or ask in public chat with `@
 They're AI characters, labelled "AI stand-in" everywhere, not the real professors. They answer only from the study description in `professor-api/src/study.md`. Answers come from a small Cloudflare Worker that keeps the Claude API key out of the public site; see [`professor-api/README.md`](professor-api/README.md) to deploy it.
 
 ### Fall 2026 classes
-Press `C` or click **🎓 Classes** to see each professor's Fall 2026 courses, taken from the HLS 2026–27 course catalog. Pick one to teleport into its classroom:
-- **Feldman's** courses meet in an Austin Hall classroom: wood-panelled front, three green chalkboards, curved wooden desks, globe lights.
-- **Eichensehr's** and **Weinrib's** meet in a Wasserstein Hall classroom: tiered curved rows, chalkboards, a projection screen showing the course, and a window wall.
+Click the red **🎓 Go to class** button, or press `C`, to see **every Fall 2026 Harvard Law School course, listed by professor**: 271 course offerings taught by 217 faculty, with meeting times and real room codes from the HLS 2026–27 course catalog. Search by professor, course or room.
 
-The professor's AI stand-in is at the lectern. Press `E` near them to ask about the course's subject or the study. Press `E` at a front door, or click **Leave class**, to go back outside. Courses live in `CLASSES` in `main.js`, and `COURSES` in `professor-api/src/index.ts` must have the same ids.
+Pick a course and that professor's AI stand-in loads into a new classroom for it:
+- Courses held in Austin Hall, including all of Feldman's, use an Austin classroom: wood-panelled front, three green chalkboards, globe lights.
+- Everything else uses a Wasserstein classroom: tiered curved rows, a projection screen showing the course, and a window wall.
+
+Each course–professor pair gets its own room, built the first time someone enters, so classmates in the same course see each other. Press `E` near the professor to ask about the subject. Press `E` at a front door, or click **Leave class**, to go back outside.
+
+To refresh the list for a new catalog, download the PDF and run the builder:
+
+```bash
+curl -L -o catalog.pdf https://hls.harvard.edu/wp-content/uploads/course-catalogs/hls-course-catalog-2026-2027.pdf
+```
+
+```bash
+python3 tools/build_courses.py catalog.pdf
+```
+
+The builder writes `data/courses.json`. Both the game and the professor service read it, so redeploy the service afterwards.
 
 ### How multiplayer works
 There's no game server of our own. Positions and chat are relayed through free public **MQTT brokers** over secure WebSockets: `broker.emqx.io`, `broker.hivemq.com`, `test.mosquitto.org` and `public.cloud.shiftr.io`. The client is [mqtt.js](https://github.com/mqttjs/MQTT.js), loaded from unpkg.

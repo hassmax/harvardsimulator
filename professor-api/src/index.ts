@@ -3,17 +3,19 @@
  *
  * The game is a static site, so it can't hold an API key. This Worker holds the
  * Claude API key as a secret and answers questions on behalf of the in-game
- * professors: AI stand-ins for Profs. Feldman, Eichensehr and Weinrib that
- * answer only from the study description in ./study.md.
+ * professors: AI stand-ins for Profs. Feldman, Eichensehr and Weinrib on campus
+ * (who answer study questions only from ./study.md), and for the faculty of every
+ * Fall 2026 course in their classrooms (from ../../data/courses.json).
  *
- * POST /chat  { professor: "feldman" | "eichensehr" | "weinrib",
- *               course?: one of the COURSES ids below (when the student is in that class's classroom),
+ * POST /chat  { professor: "feldman" | "eichensehr" | "weinrib" | a faculty slug such as "noah-feldman",
+ *               course?: a course id from data/courses.json (required for faculty slugs),
  *               player?: string,
  *               messages: { role: "user" | "assistant", content: string }[] }
  *   -> 200 { reply: string }
  */
 import Anthropic from "@anthropic-ai/sdk";
 import STUDY from "./study.md";
+import CATALOG from "../../data/courses.json";
 
 interface Env {
   ANTHROPIC_API_KEY: string;
@@ -31,42 +33,50 @@ const PROFESSORS = {
   weinrib: { name: "Professor Laura Weinrib", focus: "legal history and constitutional law" },
 } as const;
 type ProfessorId = keyof typeof PROFESSORS;
+const LEGACY_SLUG: Record<string, ProfessorId> = { "noah-feldman": "feldman", "kristen-eichensehr": "eichensehr", "laura-weinrib": "weinrib" };
 
-// Fall 2026 courses from the Harvard Law School 2026-27 course catalog (kept in sync with CLASSES in ../../main.js)
-const COURSES: Record<string, { prof: ProfessorId; title: string; when: string }> = {
-  "feldman-advcon": { prof: "feldman", title: "Advanced Constitutional Law", when: "Thursdays and Fridays, 1:30-3:30pm" },
-  "feldman-firstamend": { prof: "feldman", title: "Constitutional Law: First Amendment", when: "see the course catalog" },
-  "feldman-halakhah": { prof: "feldman", title: "Advanced Topics in Jewish Law: Technology and Halakhah", when: "Thursdays, 6:00-8:00pm (reading group)" },
-  "eichensehr-foreign": { prof: "eichensehr", title: "Foreign Relations", when: "Wednesdays and Thursdays, 1:30-3:00pm" },
-  "weinrib-firstamend": { prof: "weinrib", title: "Constitutional Law: First Amendment", when: "see the course catalog; it ends before the Thanksgiving recess" },
-  "weinrib-speech": { prof: "weinrib", title: "Writing Group: Freedom of Speech", when: "see the course catalog" },
-};
+// Every Fall 2026 course from the Harvard Law School 2026-27 course catalog (built by tools/build_courses.py)
+type Course = { id: string; title: string; term: string; when: string; room: string; building: string; mode: string; faculty: string[] };
+const COURSES = new Map<string, Course>((CATALOG as { courses: Course[] }).courses.map((c) => [c.id, c]));
+const slugify = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const MAX_TURNS = 12; // conversation turns kept per request
 const MAX_CHARS = 600; // per message
 
-function classroomContext(courseId?: string): string {
-  const c = courseId ? COURSES[courseId] : undefined;
-  if (!c) return "";
+function classroomContext(c: Course): string {
+  const meets = [c.term, c.when, c.room && `room ${c.room}`].filter(Boolean).join(", ");
+  const co = c.faculty.length > 1 ? ` It is co-taught by ${c.faculty.join(", ")}.` : "";
   return `
 
-Right now you're standing at the lectern of a classroom in the game for the Fall 2026 course "${c.title}" (meets: ${c.when}). Students in the room may ask about the course's subject as well as about the study. For the subject, explain concepts, doctrines, cases and debates the way a good teaching aid would: clearly, at an introductory-to-intermediate level, presenting the main positions fairly rather than as the real professor's own views. Don't invent course specifics such as the syllabus, readings, assignments, grading, attendance or exam policies; for those, send students to the official course page or the registrar.`;
+Right now you're at the front of a classroom in the game for the course "${c.title}" (${c.mode || "course"}; ${meets}).${co} Students in the room may ask about the course's subject. Explain concepts, doctrines, cases and debates the way a good teaching aid would: clearly, at an introductory-to-intermediate level, presenting the main positions fairly rather than as the real professor's own views. Don't invent course specifics such as the syllabus, readings, assignments, grading, attendance or exam policies; for those, send students to the official course page or the registrar.`;
 }
 
-function systemPrompt(id: ProfessorId, courseId?: string): string {
+// The three study professors on campus: they also answer questions about the research study
+function studyPrompt(id: ProfessorId, course?: Course): string {
   const p = PROFESSORS[id];
-  return `You are an AI character standing in for ${p.name}, a Harvard Law School professor whose work focuses on ${p.focus}. You appear inside "Harvard Simulator", a multiplayer browser game of Harvard's campus, near the Law School. Students walk up to you and ask questions, mostly about the research study described below.
+  return `You are an AI character standing in for ${p.name}, a Harvard Law School professor whose work focuses on ${p.focus}. You appear inside "Harvard Simulator", a multiplayer browser game of Harvard's campus, near the Law School. Students walk up to you and ask questions, often about the research study described below.
 
 You are not the real professor and you don't speak for them. Players see an "AI stand-in" label on every reply, so you don't need to repeat it, but if anyone asks whether you're real, say plainly that you're an AI character, not ${p.name}.
 
 Answer questions about the study only from the study information below. When it doesn't cover something, say you don't know and suggest the student contact the research team; never fill gaps with guesses, because anything you say may be taken as coming from a real person. For the same reason, don't present opinions, positions, or biographical details as the real professor's own. General questions about law school or the campus you can answer in general terms. If the conversation drifts somewhere unrelated, it's fine to steer it back kindly.
 
-Your replies appear in a small in-game chat panel, so keep them to two to four short sentences of plain text, without markdown, headings, or lists. Be warm and professorial.
+${STYLE}
 
 <study>
 ${STUDY}
-</study>${classroomContext(courseId)}`;
+</study>${course ? classroomContext(course) : ""}`;
 }
+
+// Any other faculty member, in the classroom for one of their courses
+function facultyPrompt(name: string, course: Course): string {
+  return `You are an AI character standing in for Professor ${name}, who teaches "${course.title}" at Harvard Law School. You appear inside "Harvard Simulator", a multiplayer browser game of Harvard's campus, at the front of the course's classroom.
+
+You are not the real professor and you don't speak for them. Players see an "AI stand-in" label on every reply, so you don't need to repeat it, but if anyone asks whether you're real, say plainly that you're an AI character, not Professor ${name}. Don't present opinions, positions, research or biographical details as the real professor's own, and don't guess at them: anything you say may be taken as coming from a real person. If someone asks about a research study, say you don't have information about it and suggest they contact the research team.
+
+${STYLE}${classroomContext(course)}`;
+}
+
+const STYLE = "Your replies appear in a small in-game chat panel, so keep them to two to four short sentences of plain text, without markdown, headings, or lists. Be warm and professorial.";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -120,7 +130,7 @@ export default {
     const cors = corsHeaders(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
-    if (req.method === "GET" && url.pathname === "/") return json({ ok: true, professors: Object.keys(PROFESSORS) }, 200, cors);
+    if (req.method === "GET" && url.pathname === "/") return json({ ok: true, professors: Object.keys(PROFESSORS), courses: COURSES.size }, 200, cors);
     if (req.method !== "POST" || url.pathname !== "/chat") return json({ error: "Not found" }, 404, cors);
 
     const origin = req.headers.get("Origin");
@@ -133,10 +143,19 @@ export default {
 
     let body: { professor?: string; course?: string; messages?: unknown };
     try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400, cors); }
-    const id = body.professor as ProfessorId;
-    if (!id || !(id in PROFESSORS)) return json({ error: "Unknown professor" }, 400, cors);
-    const course = typeof body.course === "string" ? body.course : undefined;
-    if (course && COURSES[course]?.prof !== id) return json({ error: "Unknown course" }, 400, cors);
+    const prof = typeof body.professor === "string" ? body.professor : "";
+    const course = typeof body.course === "string" ? COURSES.get(body.course) : undefined;
+    if (typeof body.course === "string" && !course) return json({ error: "Unknown course" }, 400, cors);
+    let system: string;
+    if (prof in PROFESSORS) {
+      // on campus: no course; in class: the course must be one they teach
+      if (course && !course.faculty.some((f) => LEGACY_SLUG[slugify(f)] === prof)) return json({ error: "Unknown course" }, 400, cors);
+      system = studyPrompt(prof as ProfessorId, course);
+    } else {
+      const name = course?.faculty.find((f) => slugify(f) === prof);
+      if (!course || !name) return json({ error: "Unknown professor" }, 400, cors);
+      system = LEGACY_SLUG[prof] ? studyPrompt(LEGACY_SLUG[prof], course) : facultyPrompt(name, course);
+    }
     const messages = cleanMessages(body.messages);
     if (!messages) return json({ error: "Send at least one question" }, 400, cors);
 
@@ -151,7 +170,7 @@ export default {
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         // the system prompt (with the study text) is identical on every request, so cache it
-        system: [{ type: "text", text: systemPrompt(id, course), cache_control: { type: "ephemeral" } }],
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         messages,
       });
 

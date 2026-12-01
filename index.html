@@ -24,7 +24,7 @@
     </div>
     <div class="modes">
       <button id="playFree" class="btn primary" disabled>Loading map…</button>
-      <button id="playClass" class="btn" disabled>🎓 Go to a class</button>
+      <button id="playClass" class="btn primary" disabled>🎓 Go to a class</button>
     </div>
     <div class="field">Speedruns</div>
     <div id="runs" class="modes runs"></div>
@@ -53,7 +53,7 @@
   <div id="speed"></div>
   <div id="street"></div>
   <div id="hudBtns">
-    <button id="classBtn" class="hbtn" type="button">🎓 Classes <kbd>C</kbd></button>
+    <button id="classBtn" class="hbtn big" type="button">🎓 Go to class <kbd>C</kbd></button>
     <button id="leaveBtn" class="hbtn hidden" type="button">🚪 Leave class</button>
   </div>
   <div id="online" title="Players on campus right now">● connecting…</div>
@@ -95,7 +95,8 @@
 <div id="classes" class="overlay hidden">
   <div class="card wide">
     <div class="maphead"><h2>Fall 2026 classes</h2><button id="closeClasses" class="btn small" type="button">Close (C)</button></div>
-    <p class="sub">Pick a class to go to its classroom. The professor at the front is an AI stand-in who can answer questions. It isn't the real professor or the real course.</p>
+    <p class="sub">Every Fall 2026 course at Harvard Law School, listed by professor. Pick one to go to its classroom. The professor at the front is an AI stand-in who can answer questions; it isn't the real professor or the real course.</p>
+    <div class="classsearch"><input id="classSearch" type="search" placeholder="Search professors, courses or rooms (e.g. Feldman, Torts, WCC 1015)" autocomplete="off"><span id="classCount"></span></div>
     <div id="classList"></div>
     <p class="best">Courses and meeting times are from the Harvard Law School 2026–27 course catalog. Check the catalog for current details.</p>
   </div>

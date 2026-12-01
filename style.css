@@ -128,3 +128,12 @@ kbd{font:600 11px ui-monospace,monospace;background:#efe9e1;border:1px solid #d8
 #classes .card{max-height:88vh}
 #profCourse{display:block;font:12px system-ui,sans-serif;color:var(--muted);margin-top:2px}
 @media (pointer:coarse){#hudBtns{top:58px}}
+
+.hbtn.big{background:var(--crimson);font-size:16px;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.35);border:2px solid #fff;animation:pulse 2.2s ease-in-out 4}
+.hbtn.big:hover{background:var(--crimson-dk)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#hudBtns{align-items:center}
+.classsearch{display:flex;gap:10px;align-items:center;margin:0 0 12px;position:sticky;top:-28px;background:var(--paper);padding:6px 0;z-index:1}
+.classsearch input{flex:1;padding:11px 14px;font:16px system-ui,sans-serif;border:2px solid var(--crimson);border-radius:10px;outline:none}
+#classCount{font:13px system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+#classList{max-height:none}

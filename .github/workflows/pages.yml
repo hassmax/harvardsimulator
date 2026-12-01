@@ -28,6 +28,10 @@ jobs:
           cp index.html main.js style.css .nojekyll _site/
           cp -r data _site/data
           rm -f _site/data/osm_raw.json
+          # cache-bust: a fresh page always loads the matching script, styles and data
+          v="${GITHUB_SHA::8}"
+          sed -i "s#src=\"main.js\"#src=\"main.js?v=$v\"#; s#href=\"style.css\"#href=\"style.css?v=$v\"#" _site/index.html
+          grep -q "main.js?v=$v" _site/index.html
       - uses: actions/configure-pages@v5
         with:
           enablement: true
