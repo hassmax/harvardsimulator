@@ -193,9 +193,19 @@ export default {
         }
       }
       reply = reply.replace(/\s+\n/g, "\n").trim();
+      // If the answer paraphrased rather than quoted (no citations), list the pages the search turned up instead
+      let label = "Sources";
+      if (!sources.size) {
+        for (const block of response.content) {
+          if (block.type !== "web_search_tool_result" || !Array.isArray(block.content)) continue;
+          for (const r of block.content) if (r.type === "web_search_result" && r.url && !sources.has(r.url)) sources.set(r.url, r.title || new URL(r.url).hostname);
+        }
+        label = "Searched";
+      }
       return json({
         reply: reply || "Hmm, I'm not sure how to answer that. Could you rephrase?",
         sources: [...sources].slice(0, 4).map(([url, title]) => ({ url, title })),
+        sourcesLabel: label,
       }, 200, cors);
     } catch (error) {
       if (error instanceof Anthropic.RateLimitError) {

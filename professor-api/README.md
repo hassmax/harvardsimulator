@@ -43,7 +43,7 @@ npx wrangler deploy
 `wrangler deploy` prints the Worker's URL, for example `https://harvard-simulator-professors.<your-subdomain>.workers.dev`.
 
 ## 3. Connect the game
-Put that URL in `PROF_API_DEFAULT` near the "professors" section of `../main.js`, then push. You can also try it first without changing anything by adding `?profapi=<the URL>` to the game link.
+Put that URL in `PROF_API_DEFAULT` near the "professors" section of `../main.js`, then push. (This repo is already set to `https://harvard-simulator-professors.harvsim.workers.dev`.) You can also try it first without changing anything by adding `?profapi=<the URL>` to the game link.
 
 ## Costs and limits
 - Each answer is one Claude Opus 5.5 request at low effort, plus up to 3 web searches. Web search is billed per search on top of tokens, so a researched answer costs a few cents. The course description is cached between requests.

@@ -2129,7 +2129,7 @@ $('#chatInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.p
    or type "@feldman …" in the public chat. Answers come from the professor service in
    professor-api/ (a Cloudflare Worker that holds the Claude API key; answers draw on each course description and the professor's published work).
    They are clearly labelled as AI stand-ins, not the real professors. */
-const PROF_API_DEFAULT = ''; // set to the Worker URL after deploying professor-api/, e.g. https://harvard-simulator-professors.<you>.workers.dev
+const PROF_API_DEFAULT = 'https://harvard-simulator-professors.harvsim.workers.dev'; // set to the Worker URL after deploying professor-api/, e.g. https://harvard-simulator-professors.<you>.workers.dev
 const PROF_API = (new URLSearchParams(location.search).get('profapi') || PROF_API_DEFAULT).replace(/\/+$/, '');
 const PROFS = {
   feldman: { name: 'Prof. Noah Feldman', short: 'Prof. Feldman', coat: 0x2b3440, hair: 0x3a3a3a, where: 'langdell', out: 14 },
@@ -2203,7 +2203,7 @@ async function askProfessor(id, text) {
     const j = await res.json().catch(() => ({}));
     const reply = (j.reply || j.error || `(${pr.short} couldn't answer just now.)`).toString().slice(0, 1200);
     const sources = Array.isArray(j.sources) ? j.sources.filter(x => x && /^https?:\/\//.test(x.url)).slice(0, 4) : [];
-    if (res.ok && j.reply) { pr.hist.push({ role: 'assistant', content: reply }); return { ok: true, reply, sources }; }
+    if (res.ok && j.reply) { pr.hist.push({ role: 'assistant', content: reply }); return { ok: true, reply, sources, sourcesLabel: j.sourcesLabel === 'Searched' ? 'Searched' : 'Sources' }; }
     pr.hist.pop();
     return { ok: false, reply };
   } catch (err) {
@@ -2235,11 +2235,11 @@ async function profExchange(id, text, { inPanel = false } = {}) {
   const pr = PROFS[id], me = cleanName(settings.name);
   const wait = inPanel ? profLogLine('a wait', `${pr.short} is looking into it…`) : null;
   profSay(id, '…');
-  const { ok, reply, sources = [] } = await askProfessor(id, text);
+  const { ok, reply, sources = [], sourcesLabel = 'Sources' } = await askProfessor(id, text);
   if (wait) {
     wait.className = 'a'; wait.textContent = reply;
     if (sources.length) { // where the professor's perspective comes from
-      const src = document.createElement('div'); src.className = 'srcs'; src.append('Sources: ');
+      const src = document.createElement('div'); src.className = 'srcs'; src.append(`${sourcesLabel}: `);
       sources.forEach((x, i) => { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = (x.title || new URL(x.url).hostname).slice(0, 60); src.append(a); if (i < sources.length - 1) src.append(' · '); });
       wait.append(src);
     }
