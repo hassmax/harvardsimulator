@@ -114,3 +114,17 @@ kbd{font:600 11px ui-monospace,monospace;background:#efe9e1;border:1px solid #d8
 #chatLog .msg.profmsg b{color:#ffe08a}
 #chatLog .msg .aitag{font-size:10px;color:#ffcf5a;border:1px solid #ffcf5a;border-radius:4px;padding:0 3px;margin-right:6px}
 @media (pointer:coarse){#prof{bottom:170px;max-height:45vh}}
+
+#hudBtns{position:absolute;left:16px;top:64px;display:flex;gap:6px;pointer-events:auto}
+.hbtn{border:0;border-radius:999px;padding:6px 12px;background:var(--glass);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
+.hbtn:hover{background:rgba(165,28,48,.85)}
+.hbtn kbd{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff}
+#classList{display:flex;flex-direction:column;gap:14px;margin:4px 0 8px}
+.profblock h3{margin:0 0 6px;font:700 17px Georgia,serif;color:var(--ink)}
+.profblock .ai{font:700 11px system-ui,sans-serif;color:#7a5a00;background:#fff1c2;border:1px solid #e6cf7a;border-radius:999px;padding:1px 8px;vertical-align:middle}
+.classrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e8e1d8;border-radius:10px;background:#fff;margin-bottom:6px}
+.classrow b{display:block;font:600 15px system-ui,sans-serif}
+.classrow span{display:block;font:13px system-ui,sans-serif;color:var(--muted);margin-top:2px}
+#classes .card{max-height:88vh}
+#profCourse{display:block;font:12px system-ui,sans-serif;color:var(--muted);margin-top:2px}
+@media (pointer:coarse){#hudBtns{top:58px}}

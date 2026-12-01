@@ -24,6 +24,7 @@
     </div>
     <div class="modes">
       <button id="playFree" class="btn primary" disabled>Loading map…</button>
+      <button id="playClass" class="btn" disabled>🎓 Go to a class</button>
     </div>
     <div class="field">Speedruns</div>
     <div id="runs" class="modes runs"></div>
@@ -51,6 +52,10 @@
   <div id="hint">WASD move · Shift run · Space jump · B bike · E interact · M map · Enter chat · Esc menu</div>
   <div id="speed"></div>
   <div id="street"></div>
+  <div id="hudBtns">
+    <button id="classBtn" class="hbtn" type="button">🎓 Classes <kbd>C</kbd></button>
+    <button id="leaveBtn" class="hbtn hidden" type="button">🚪 Leave class</button>
+  </div>
   <div id="online" title="Players on campus right now">● connecting…</div>
   <div id="chat">
     <div id="chatLog"></div>
@@ -60,7 +65,7 @@
   <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   <div id="prof" class="hidden">
     <div class="profhead">
-      <div><b id="profName">Professor</b><span class="ai">AI stand-in · not the real professor</span></div>
+      <div><b id="profName">Professor</b><span id="profCourse"></span><span class="ai">AI stand-in · not the real professor</span></div>
       <button id="profClose" class="btn small" type="button">Close (Esc)</button>
     </div>
     <div id="profLog"></div>
@@ -86,12 +91,23 @@
   </div>
 </div>
 
+<!-- Fall 2026 classes -->
+<div id="classes" class="overlay hidden">
+  <div class="card wide">
+    <div class="maphead"><h2>Fall 2026 classes</h2><button id="closeClasses" class="btn small" type="button">Close (C)</button></div>
+    <p class="sub">Pick a class to go to its classroom. The professor at the front is an AI stand-in who can answer questions. It isn't the real professor or the real course.</p>
+    <div id="classList"></div>
+    <p class="best">Courses and meeting times are from the Harvard Law School 2026–27 course catalog. Check the catalog for current details.</p>
+  </div>
+</div>
+
 <!-- Pause -->
 <div id="pause" class="overlay hidden">
   <div class="card">
     <h2>Paused</h2>
     <div class="modes">
       <button id="resume" class="btn primary">Resume</button>
+      <button id="toClasses" class="btn">🎓 Go to class</button>
       <button id="toFree" class="btn">Free roam</button>
       <button id="toMenu" class="btn">Change name / sweater</button>
     </div>

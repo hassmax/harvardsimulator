@@ -1400,7 +1400,7 @@ function groundAt(x, z, y) {
   return g;
 }
 function blocked(x, z, y) {
-  if (BOUNDS && (x < BOUNDS.minX || x > BOUNDS.maxX || z < BOUNDS.minZ || z > BOUNDS.maxZ)) return true;
+  if (BOUNDS && (x < BOUNDS.minX || x > BOUNDS.maxX || z < BOUNDS.minZ || z > BOUNDS.maxZ) && !roomAt(x, z)) return true;
   for (const B of bGrid.get(x, z)) if (y < B.top - STEP && y + H > B.bottom && polyHit(x, z, B, RAD)) return true;
   for (const t of tGrid.get(x, z)) if (Math.hypot(x - t.x, z - t.z) < RAD + .35) return true;
   for (const s of barGrid.get(x, z)) if (y < s.h - .25 && segDist(x, z, s.ax, s.az, s.bx, s.bz) < RAD + .1) return true;
@@ -1428,10 +1428,12 @@ addEventListener('blur', () => keys.clear());
 function onPress(code) {
   if (code === 'Escape') {
     if (!$('#bigmap').classList.contains('hidden')) return toggleMap(false);
+    if (!$('#classes').classList.contains('hidden')) return toggleClasses(false);
     if (gameStarted && $('#start').classList.contains('hidden') && $('#finish').classList.contains('hidden')) togglePause();
     return;
   }
-  if (code === 'KeyM' && gameStarted && $('#start').classList.contains('hidden') && $('#pause').classList.contains('hidden') && $('#finish').classList.contains('hidden')) return toggleMap();
+  if (code === 'KeyM' && gameStarted && $('#start').classList.contains('hidden') && $('#pause').classList.contains('hidden') && $('#finish').classList.contains('hidden') && $('#classes').classList.contains('hidden')) return toggleMap();
+  if (code === 'KeyC' && gameStarted && $('#start').classList.contains('hidden') && $('#pause').classList.contains('hidden') && $('#finish').classList.contains('hidden') && $('#bigmap').classList.contains('hidden')) return toggleClasses();
   if (paused) return;
   if (code === 'Enter' || code === 'NumpadEnter') return openChat();
   if (code === 'KeyB') toggleBike();
@@ -1500,6 +1502,8 @@ function setupDistricts() {
   ].filter(d => d[1]);
 }
 function placeName(x, z) {
+  const room = roomAt(x, z);
+  if (room) return `${room.cls.title} · ${room.name}`;
   if (P.swimming) return 'Swimming in the Charles (ew)';
   if (inWater(x, z)) return 'The Charles River';
   let best = null, bd = 1e9;
@@ -1523,6 +1527,8 @@ function toggleBike() {
 let footRubs = store.get('hs_rubs', 0);
 function nearLM(key, extra) { const l = LM[key]; return l && Math.hypot(P.x - l[0], P.z - l[1]) < l[2] + extra; }
 function interact() {
+  const room = roomAt(P.x, P.z);
+  if (room) for (const [x, z] of room.doors) if (Math.hypot(P.x - x, P.z - z) < 2.8) return leaveClass();
   const pid = nearestProf();
   if (pid) return openProf(pid);
   if (Math.hypot(P.x - statuePos.x, P.z - statuePos.z) < 6.5) {
@@ -1565,6 +1571,10 @@ function drawBase() {
 const mm = $('#minimap'), mmc = mm.getContext('2d');
 function drawMinimap() {
   const S = 170, scale = 1.8, view = S * scale;
+  if (roomAt(P.x, P.z)) {
+    mmc.clearRect(0, 0, S, S); mmc.fillStyle = '#a51c30'; mmc.beginPath(); mmc.arc(S / 2, S / 2, S / 2, 0, 7); mmc.fill();
+    mmc.fillStyle = '#fff'; mmc.textAlign = 'center'; mmc.font = 'bold 15px Georgia'; mmc.fillText('IN CLASS', S / 2, S / 2 + 5); return;
+  }
   mmc.save(); mmc.clearRect(0, 0, S, S);
   mmc.beginPath(); mmc.arc(S / 2, S / 2, S / 2, 0, 7); mmc.clip();
   mmc.fillStyle = '#9db37e'; mmc.fillRect(0, 0, S, S);
@@ -1755,6 +1765,12 @@ function update(dt) {
     }
   }
   camPos.y = Math.max(camPos.y, .4);
+  const inRoom = roomAt(P.x, P.z);
+  if (inRoom) {
+    camPos.x = Math.min(inRoom.x1 - .5, Math.max(inRoom.x0 + .5, camPos.x));
+    camPos.z = Math.min(inRoom.z1 - .5, Math.max(inRoom.z0 + .5, camPos.z));
+    camPos.y = Math.min(camPos.y, RH - .4);
+  }
   camera.position.lerp(camPos, 1 - Math.pow(.0001, dt));
   camera.lookAt(camTarget);
   if (P.biking && !dragging && P.speed > 2) {
@@ -1815,6 +1831,7 @@ function update(dt) {
     }
     const zn = placeName(P.x, P.z); if (zn !== lastZone) { lastZone = zn; $('#zone').textContent = zn; }
     const st = streetName(P.x, P.z) || ''; if (st !== lastStreet) { lastStreet = st; $('#street').textContent = st; }
+    $('#leaveBtn').classList.toggle('hidden', !roomAt(P.x, P.z));
   }
   $('#speed').textContent = `${(P.speed * 2.237).toFixed(0)} mph${P.biking ? ' 🚲' : ''}`;
 }
@@ -1889,6 +1906,11 @@ function togglePause(force) {
 $('#playFree').onclick = () => begin('free');
 $('#resume').onclick = () => togglePause(false);
 $('#toFree').onclick = () => { togglePause(false); endRun(); };
+$('#playClass').onclick = () => { begin('free'); toggleClasses(true); };
+$('#classBtn').onclick = () => { if (gameStarted && $('#pause').classList.contains('hidden')) toggleClasses(); };
+$('#leaveBtn').onclick = () => leaveClass();
+$('#closeClasses').onclick = () => toggleClasses(false);
+$('#toClasses').onclick = () => { togglePause(false); toggleClasses(true); };
 $('#toMenu').onclick = () => { togglePause(false); paused = true; buildMenu(); $('#start').classList.remove('hidden'); };
 $('#again').onclick = () => { $('#finish').classList.add('hidden'); paused = false; startRun(run.id); };
 $('#finishFree').onclick = () => { $('#finish').classList.add('hidden'); paused = false; };
@@ -2172,7 +2194,7 @@ async function askProfessor(id, text) {
   try {
     const res = await fetch(PROF_API + '/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ professor: id, player: cleanName(settings.name), messages: pr.hist.slice(-24) }),
+      body: JSON.stringify({ professor: pr.api || id, course: pr.course?.id, player: cleanName(settings.name), messages: pr.hist.slice(-24) }),
     });
     const j = await res.json().catch(() => ({}));
     const reply = (j.reply || j.error || `(${pr.short} couldn't answer just now.)`).toString().slice(0, 1200);
@@ -2193,8 +2215,14 @@ function openProf(id) {
   const pr = PROFS[id]; profOpen = id; keys.clear();
   $('#profName').textContent = pr.name;
   const log = $('#profLog'); log.innerHTML = '';
-  profLogLine('note', `This is an AI character, not ${pr.name}. Answers come only from the study description and may be incomplete.`);
-  if (!pr.hist.length) profLogLine('a', `Hello${settings.name ? ', ' + cleanName(settings.name) : ''}! Ask me anything about the study.`);
+  $('#profCourse').textContent = pr.course ? `${pr.course.title} · Fall 2026` : '';
+  if (pr.course) {
+    profLogLine('note', `This is an AI character, not ${pr.name}, and this isn't the real course. It can talk through the subject in general terms; for the syllabus, readings and logistics, use the official course page.`);
+    if (!pr.hist.length) profLogLine('a', `Welcome to ${pr.course.title}${settings.name ? ', ' + cleanName(settings.name) : ''}. What would you like to discuss?`);
+  } else {
+    profLogLine('note', `This is an AI character, not ${pr.name}. Answers come only from the study description and may be incomplete.`);
+    if (!pr.hist.length) profLogLine('a', `Hello${settings.name ? ', ' + cleanName(settings.name) : ''}! Ask me anything about the study.`);
+  }
   for (const m of pr.hist) profLogLine(m.role === 'user' ? 'q' : 'a', m.content);
   $('#prof').classList.remove('hidden');
   setTimeout(() => $('#profInput').focus(), 0); // after this keypress, so the "E" doesn't land in the box
@@ -2231,6 +2259,262 @@ $('#profForm').addEventListener('submit', e => {
 $('#profClose').addEventListener('click', closeProf);
 $('#profInput').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeProf(); } });
 
+
+/* ---------------- Fall 2026 classes and classrooms ----------------
+   Each class gets its own classroom, modelled on photos of a Wasserstein Hall classroom (curved tiered
+   rows, wood trim, chalkboards, projection screen, window wall) and an Austin Hall classroom (wood-panelled
+   front with three green chalkboards, curved desks, globe pendant lights). Rooms are built far outside the
+   campus map; selecting a class teleports you in. The professor at the lectern is an AI stand-in.
+   Courses and times: Harvard Law School 2026-27 course catalog. */
+const CLASSES = [
+  { id: 'feldman-advcon', prof: 'feldman', title: 'Advanced Constitutional Law', when: 'Th, F 1:30–3:30pm', credits: '4 credits', room: 'austin' },
+  { id: 'feldman-firstamend', prof: 'feldman', title: 'Constitutional Law: First Amendment', when: 'See the catalog for times', credits: '', room: 'austin' },
+  { id: 'feldman-halakhah', prof: 'feldman', title: 'Advanced Topics in Jewish Law: Technology and Halakhah', when: 'Th 6:00–8:00pm', credits: 'Reading group, 1 credit', room: 'austin' },
+  { id: 'eichensehr-foreign', prof: 'eichensehr', title: 'Foreign Relations', when: 'W, Th 1:30–3:00pm', credits: '3 credits', room: 'wasserstein' },
+  { id: 'weinrib-firstamend', prof: 'weinrib', title: 'Constitutional Law: First Amendment', when: 'Ends before Thanksgiving; see the catalog for times', credits: '', room: 'wasserstein' },
+  { id: 'weinrib-speech', prof: 'weinrib', title: 'Writing Group: Freedom of Speech', when: 'See the catalog for times', credits: 'Writing group', room: 'wasserstein' },
+];
+const ROOM_NAMES = { austin: 'Austin Hall classroom', wasserstein: 'Wasserstein Hall classroom' };
+const RW = 26, RD = 20, RH = 6;
+const classrooms = [];
+function roomAt(x, z) { for (const r of classrooms) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return r; return null; }
+function woodFill(g, x, y, w, h, base) {
+  g.fillStyle = base; g.fillRect(x, y, w, h);
+  for (let i = 0; i < w * h / 50; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '60,30,10' : '255,220,170'},${Math.random() * .1})`; g.fillRect(x + Math.random() * w, y + Math.random() * h, 2 + Math.random() * 16, 1); }
+}
+function fitText(g, text, cx, y, maxW, size, font, color) {
+  g.fillStyle = color; g.textAlign = 'center';
+  const words = text.split(' '); const lines = []; let cur = '';
+  g.font = `${size}px ${font}`;
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  lines.push(cur);
+  lines.forEach((l, i) => g.fillText(l, cx, y + i * size * 1.2));
+}
+// Front wall, 40 px per metre (26 m x 6 m)
+function frontWallTex(style, cls) {
+  return canvasTex(1040, 240, (g, w, h) => {
+    const X = m => (m + RW / 2) * 40, Y = m => h - m * 40;
+    const door = x => { // wood door with a narrow window
+      woodFill(g, X(x - .6), Y(2.3), 48, 92, '#9b6b3e'); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.strokeRect(X(x - .6), Y(2.3), 48, 92);
+      glassFill(g, X(x - .35), Y(2.05), 12, 32, '#3a4650'); g.fillStyle = '#c9b48a'; g.fillRect(X(x + .35), Y(1.1), 5, 3);
+    };
+    if (style === 'wasserstein') {
+      g.fillStyle = '#ddd5c4'; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(0,0,0,.05)'; for (let x = 0; x < w; x += 48) g.fillRect(x, 0, 2, h);
+      woodFill(g, 0, 0, w, 7, '#9a6534');
+      woodFill(g, 0, Y(1.0), w, Y(0) - Y(1.0), '#a8743f'); g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = 0; x < w; x += 60) g.fillRect(x, Y(1.0), 2, 40);
+      woodFill(g, X(-7.2), Y(3.15), 14.4 * 40, 8, '#9a6534');
+      for (const c of [-4.75, 0, 4.75]) { woodFill(g, X(c - 2.35), Y(3.05), 4.7 * 40, 2.0 * 40, '#9a6534'); g.fillStyle = '#1f2326'; g.fillRect(X(c - 2.25), Y(2.97), 4.5 * 40, 1.86 * 40); }
+      g.fillStyle = 'rgba(235,235,225,.7)'; g.font = '13px "Bradley Hand", "Comic Sans MS", cursive'; g.textAlign = 'left';
+      ['Fall 2026', cls.title.length > 34 ? cls.title.slice(0, 34) + '…' : cls.title, 'Office hours: ask at the lectern'].forEach((t, i) => g.fillText(t, X(-6.8), Y(2.6) + i * 18));
+      // projection screen with the HLS banner and the course title
+      g.fillStyle = '#f7f6f2'; g.fillRect(X(-4.4), Y(5.75), 8.8 * 40, 2.35 * 40);
+      g.fillStyle = '#a51c30'; g.fillRect(X(-4.2), Y(5.6), 8.4 * 40, 20);
+      g.fillStyle = '#fff'; g.font = 'bold 13px Georgia'; g.textAlign = 'left'; g.fillText('HARVARD LAW SCHOOL', X(-4.0), Y(5.6) + 14);
+      fitText(g, cls.title, X(0), Y(4.7), 8 * 40, 20, 'Georgia', '#2a1015');
+      fitText(g, cls.when, X(0), Y(3.85), 8 * 40, 12, 'system-ui, sans-serif', '#6b6560');
+      door(-11.4); door(11.4);
+    } else {
+      g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
+      woodFill(g, 0, 0, w, 6, '#9b6b3e');
+      woodFill(g, X(-7.8), Y(4.5), 15.6 * 40, Y(0.15) - Y(4.5), '#a0703f');
+      g.strokeStyle = 'rgba(60,30,10,.35)'; g.lineWidth = 2; for (let x = X(-7.8); x < X(7.8); x += 52) g.strokeRect(x + 4, Y(1.15), 44, 34);
+      g.fillStyle = '#fbf8f0'; g.fillRect(X(-7), Y(4.7), 14 * 40, 8); // strip light over the boards
+      for (const c of [-4.15, 0, 4.15]) { woodFill(g, X(c - 2.0), Y(3.75), 4.0 * 40, 2.6 * 40, '#8a5a30'); g.fillStyle = '#3d4a42'; g.fillRect(X(c - 1.88), Y(3.63), 3.76 * 40, 2.36 * 40); }
+      fitText(g, cls.title, X(0), Y(3.1), 3.5 * 40, 13, '"Bradley Hand", "Comic Sans MS", cursive', 'rgba(235,235,225,.8)');
+      g.fillStyle = 'rgba(235,235,225,.7)'; g.font = '12px "Bradley Hand", "Comic Sans MS", cursive'; g.textAlign = 'center'; g.fillText('Fall 2026', X(-4.15), Y(3.0));
+      // framed notice boards beside the paneling
+      for (const x of [-9.6, 9.6]) { woodFill(g, X(x - .7), Y(3.4), 56, 80, '#9b6b3e'); g.fillStyle = '#f6f2e8'; g.fillRect(X(x - .6), Y(3.3), 48, 72); }
+      door(-11.4); door(11.4);
+    }
+  });
+}
+function classroomTextures() {
+  if (classroomTextures.t) return classroomTextures.t;
+  const side = (style) => canvasTex(160, 240, (g, w, h) => { // 4 m x 6 m tile
+    const Y = m => h - m * 40;
+    if (style === 'wasserstein') {
+      g.fillStyle = '#ddd5c4'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(0, 0, 2, h); g.fillRect(80, 0, 2, h);
+      woodFill(g, 0, 0, w, 7, '#9a6534');
+      woodFill(g, 0, Y(1.6), w, Y(0) - Y(1.6), '#a8743f');
+      g.fillStyle = '#e6dfd0'; for (const x of [6, 46, 86, 126]) { g.fillRect(x, Y(1.45), 28, 24); g.fillRect(x, Y(0.75), 28, 22); }
+    } else {
+      g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); woodFill(g, 0, 0, w, 6, '#9b6b3e');
+      woodFill(g, 0, Y(1.05), w, Y(0) - Y(1.05), '#9b6b3e'); g.strokeStyle = 'rgba(60,30,10,.35)'; g.lineWidth = 2; for (let x = 0; x < w; x += 40) g.strokeRect(x + 5, Y(.9), 30, 26);
+    }
+  });
+  const carpet = (base, fleck) => canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2500; i++) { g.fillStyle = fleck[i % fleck.length]; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  });
+  const ceiling = (style) => canvasTex(520, 400, (g, w, h) => { // 20 px per metre
+    g.fillStyle = style === 'wasserstein' ? '#f1efea' : '#f2ede2'; g.fillRect(0, 0, w, h);
+    if (style === 'wasserstein') {
+      g.fillStyle = 'rgba(0,0,0,.06)'; for (let x = 0; x < w; x += 24) g.fillRect(x, 0, 1, h); for (let y = 0; y < h; y += 24) g.fillRect(0, y, w, 1);
+      g.fillStyle = '#ffffff'; for (let x = 30; x < w; x += 60) g.fillRect(x, 10, 6, h - 20);
+    }
+  });
+  return (classroomTextures.t = {
+    side: { wasserstein: side('wasserstein'), austin: side('austin') },
+    carpet: { wasserstein: carpet('#b8b09f', ['#a39b8a', '#c9c2b2', '#8f8878']), austin: carpet('#77766a', ['#5f5e54', '#8d8c80', '#6b5a4a']) },
+    ceiling: { wasserstein: ceiling('wasserstein'), austin: ceiling('austin') },
+    windows: canvasTex(256, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#cfe3f2'); gr.addColorStop(1, '#8fb2cc'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(80,120,80,.35)'; g.fillRect(0, h * .72, w, h * .28);
+      g.fillStyle = '#5b6266'; g.fillRect(0, 0, 10, h); g.fillRect(0, 0, w, 8); g.fillRect(0, h * .62, w, 6);
+    }),
+    exit: canvasTex(128, 48, (g, w, h) => { g.fillStyle = '#2a0505'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff3b30'; g.font = 'bold 34px system-ui'; g.textAlign = 'center'; g.fillText('EXIT', w / 2, 37); }),
+  });
+}
+// a flat ring sector (in world x/z), extruded upward
+function ringSector(r0, r1, t0, t1, cx, cz, n = 24) {
+  const s = new THREE.Shape();
+  for (let k = 0; k <= n; k++) { const t = t0 + (t1 - t0) * k / n, x = cx + r1 * Math.sin(t), z = cz + r1 * Math.cos(t); if (k) s.lineTo(x, -z); else s.moveTo(x, -z); }
+  for (let k = n; k >= 0; k--) { const t = t0 + (t1 - t0) * k / n; s.lineTo(cx + r0 * Math.sin(t), -(cz + r0 * Math.cos(t))); }
+  return s;
+}
+function slab(shape, y0, h, mat, shadow = true) {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 1 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, y0, 0);
+  const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m;
+}
+function buildClassrooms() {
+  const T = classroomTextures();
+  CLASSES.forEach((cls, i) => {
+    const style = cls.room, cx = 2600, cz = -330 + i * 60;
+    const x0 = cx - RW / 2, x1 = cx + RW / 2, z0 = cz - RD / 2, z1 = cz + RD / 2;
+    const R = { cls, style, name: ROOM_NAMES[style], x0, x1, z0, z1, doors: [], spawn: null };
+    classrooms.push(R);
+    const austin = style === 'austin';
+    const wood = M(austin ? 0x9b6b3e : 0xa8743f, { roughness: .6 });
+    const deskTop = austin ? M(0xb07a45, { roughness: .45 }) : M(0xefebe3, { roughness: .5 });
+    const plain = (w, h, x, y, z, ry, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m; };
+    // floor and ceiling
+    const ft = T.carpet[style].clone(); ft.needsUpdate = true; ft.repeat.set(RW / 3, RD / 3);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ map: ft, roughness: 1 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(cx, .03, cz); floor.receiveShadow = true; scene.add(floor);
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ map: T.ceiling[style], emissive: 0xffffff, emissiveMap: T.ceiling[style], emissiveIntensity: austin ? .35 : .5, roughness: 1 }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.set(cx, RH, cz); scene.add(ceil);
+    // walls
+    const fw = frontWallTex(style, cls);
+    plain(RW, RH, cx, RH / 2, z0, 0, new THREE.MeshStandardMaterial({ map: fw, emissive: 0xffffff, emissiveMap: fw, emissiveIntensity: .32, roughness: .85 }));
+    const sideMat = len => { const t = T.side[style].clone(); t.needsUpdate = true; t.repeat.set(len / 4, 1); return new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .32, roughness: .9 }); };
+    plain(RD, RH, x0, RH / 2, cz, Math.PI / 2, sideMat(RD));
+    plain(RD, RH, x1, RH / 2, cz, -Math.PI / 2, sideMat(RD));
+    plain(RW, RH, cx, RH / 2, z1, Math.PI, sideMat(RW));
+    for (const [x, z, a, len] of [[cx, z0 - .2, 0, RW + 1], [cx, z1 + .2, 0, RW + 1], [x0 - .2, cz, Math.PI / 2, RD + 1], [x1 + .2, cz, Math.PI / 2, RD + 1]]) addOBB(x, z, a, len, .6);
+    if (!austin) { // window wall along the left side (photo)
+      const wt = T.windows.clone(); wt.needsUpdate = true; wt.repeat.set(9, 1);
+      plain(14, 4.4, x0 + .03, 3.0, cz + 2.5, Math.PI / 2, new THREE.MeshStandardMaterial({ map: wt, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: .45, roughness: .3 }));
+    } else { // globe pendant lights
+      const globe = M(0xfffaf0, { emissive: 0xfff4dc, emissiveIntensity: .9 });
+      for (const dx of [-7, 0, 7]) for (const dz of [-3, 4.5]) {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(.38, 14, 10), globe); s.position.set(cx + dx, RH - 1.25, cz + dz); scene.add(s);
+        cyl(.02, .02, 1.05, MAT.iron, cx + dx, RH - .52, cz + dz, 6);
+      }
+    }
+    // exit signs over the two front doors
+    for (const sx of [-1, 1]) {
+      const dxw = cx + sx * 11.4;
+      plain(.7, .26, dxw, 2.65, z0 + .06, 0, new THREE.MeshStandardMaterial({ map: T.exit, emissive: 0xffffff, emissiveMap: T.exit, emissiveIntensity: 1 }));
+      R.doors.push([dxw, z0 + .9]);
+      LANDMARKS.push({ name: 'Exit', key: '', info: 'Press E to leave class and go back outside.', x: dxw, z: z0 + .9, r: 2.8, ly: 3, prof: 'door' });
+    }
+    // tiered floor, curved rows of desks and chairs
+    const C = { x: cx, z: z0 + 1.6 }, step = austin ? .3 : .4, Rs = [5.2, 7.6, 10, 12.4, 14.8], TR = 1.25;
+    const tierTex = T.carpet[style].clone(); tierTex.needsUpdate = true; tierTex.repeat.set(1 / 3, 1 / 3);
+    const tierMat = new THREE.MeshStandardMaterial({ map: tierTex, roughness: 1 });
+    const chairs = [];
+    for (let k = 0; k < Rs.length; k++) {
+      const ra = Rs[k], rb = Rs[k + 1] ?? 19.5, h = (k + 1) * step;
+      slab(ringSector(ra, rb, -TR, TR, C.x, C.z, 40), 0, h, tierMat);
+      slab(ringSector(ra - .02, ra + .04, -TR, TR, C.x, C.z, 40), h - .02, .03, wood, false); // nosing
+      const n = 18;
+      for (let j = 0; j < n; j++) {
+        const t = -TR + 2 * TR * (j + .5) / n, rm = (ra + rb) / 2;
+        addOBB(C.x + rm * Math.sin(t), C.z + rm * Math.cos(t), -t, rm * 2 * TR / n * 1.12, rb - ra, h);
+      }
+      const rd = ra + .55, tm = Math.min(1.12, Math.asin(Math.min(1, (RW / 2 - 1.4) / (rd + 1))));
+      for (const [a, b] of [[-tm, -.66], [-.52, -.13], [.13, .52], [.66, tm]]) {
+        if (b - a < .06) continue;
+        slab(ringSector(rd - .32, rd + .32, a, b, C.x, C.z), h + .7, .06, deskTop);
+        slab(ringSector(rd - .35, rd + .35, a, b, C.x, C.z), h + .66, .05, wood, false);
+        slab(ringSector(rd - .36, rd - .3, a, b, C.x, C.z), h, .68, wood);
+        const nd = Math.max(1, Math.ceil((b - a) * rd / 1.2));
+        for (let j = 0; j < nd; j++) { const t = a + (b - a) * (j + .5) / nd; addOBB(C.x + rd * Math.sin(t), C.z + rd * Math.cos(t), -t, (b - a) * rd / nd + .05, .7); }
+        const rc = rd + .9, nc = Math.floor((b - a) * rc / .95);
+        for (let j = 0; j < nc; j++) { const t = a + (b - a) * (j + .5) / nc; chairs.push([C.x + rc * Math.sin(t), h, C.z + rc * Math.cos(t), t + Math.PI]); }
+      }
+    }
+    const chairMat = M(austin ? 0x4a3f33 : 0x3a3d40, { roughness: .8 }), metal = M(0x2a2a2a, { metalness: .5, roughness: .4 });
+    const parts = [[new THREE.BoxGeometry(.5, .08, .48), chairMat, .47, 0], [new THREE.BoxGeometry(.48, .55, .05), chairMat, .82, -.24],
+      [new THREE.CylinderGeometry(.03, .03, .42, 6), metal, .24, 0], [new THREE.CylinderGeometry(.3, .3, .04, 10), metal, .03, 0]];
+    const d = new THREE.Object3D();
+    for (const [geo, mat, y, back] of parts) {
+      const im = new THREE.InstancedMesh(geo, mat, chairs.length);
+      chairs.forEach(([x, h, z, ry], j) => { d.position.set(x, h + y, z); d.rotation.set(0, ry, 0); if (back) d.translateZ(back); d.updateMatrix(); im.setMatrixAt(j, d.matrix); });
+      im.castShadow = true; scene.add(im);
+    }
+    // lectern and front table
+    box(1.0, 1.15, .65, wood, cx, .575, z0 + 3.1); box(1.1, .06, .75, wood, cx, 1.18, z0 + 3.1);
+    addOBB(cx, z0 + 3.1, 0, 1.0, .65);
+    box(3.4, .78, 1.0, wood, cx + 3.6, .39, z0 + 3.4); box(3.5, .05, 1.1, deskTop, cx + 3.6, .8, z0 + 3.4);
+    addOBB(cx + 3.6, z0 + 3.4, 0, 3.4, 1.0);
+    // the professor, at the lectern
+    const base = PROFS[cls.prof], key = `${cls.prof}:${cls.id}`;
+    const pr = PROFS[key] = { name: base.name, short: base.short, coat: base.coat, hair: base.hair, api: cls.prof, course: cls,
+      hist: [], busy: false, p: null, tag: null, bubble: null, bubbleT: 0, x: cx, z: z0 + 2.3, f: 0 };
+    pr.p = makePerson(pr.coat, { skin: 0xe0b48e, hair: pr.hair, pants: 0x2a2a2a });
+    box(.3, .14, .02, MAT.white, 0, .6, .16, pr.p.hips); box(.09, .4, .02, M(0xa51c30), 0, .38, .165, pr.p.hips);
+    pr.p.g.position.set(pr.x, 0, pr.z); scene.add(pr.p.g); addOBB(pr.x, pr.z, 0, .8, .8);
+    pr.tag = document.createElement('div'); pr.tag.className = 'tag prof'; pr.tag.innerHTML = `${pr.short}<i>AI</i>`; pr.tag.style.display = 'none'; document.body.appendChild(pr.tag);
+    LANDMARKS.push({ name: `${pr.short} (AI)`, key: '', info: `An AI stand-in for ${pr.name}, teaching ${cls.title}. Not the real professor. Press E to ask a question.`, x: pr.x, z: pr.z, r: 7.5, ly: 3, prof: key });
+    R.prof = key;
+    R.spawn = [cx, C.z + 11.2];
+  });
+}
+function renderClassList() {
+  const el = $('#classList'); el.innerHTML = '';
+  for (const pid of ['feldman', 'eichensehr', 'weinrib']) {
+    const base = PROFS[pid], block = document.createElement('div'); block.className = 'profblock';
+    const h = document.createElement('h3'); h.textContent = base.name + ' ';
+    const ai = document.createElement('span'); ai.className = 'ai'; ai.textContent = 'AI stand-in'; h.append(ai); block.append(h);
+    for (const c of CLASSES.filter(c => c.prof === pid)) {
+      const row = document.createElement('div'); row.className = 'classrow';
+      const info = document.createElement('div'), t = document.createElement('b'), m = document.createElement('span');
+      t.textContent = c.title; m.textContent = [c.when, c.credits, ROOM_NAMES[c.room]].filter(Boolean).join(' · '); info.append(t, m);
+      const btn = document.createElement('button'); btn.className = 'btn small primary'; btn.type = 'button'; btn.textContent = 'Go to class'; btn.onclick = () => goToClass(c);
+      row.append(info, btn); block.append(row);
+    }
+    el.append(block);
+  }
+}
+function toggleClasses(force) {
+  const el = $('#classes'), show = force ?? el.classList.contains('hidden');
+  if (show) renderClassList();
+  el.classList.toggle('hidden', !show); keys.clear();
+  paused = show || !$('#pause').classList.contains('hidden') || !$('#bigmap').classList.contains('hidden');
+}
+function goToClass(cls) {
+  const R = classrooms.find(r => r.cls.id === cls.id); if (!R) return;
+  toggleClasses(false); if (profOpen) closeProf();
+  if (run.active) endRun();
+  P.biking = false; bike.visible = false; P.speed = 0; P.vy = 0;
+  P.x = R.spawn[0]; P.z = R.spawn[1]; P.y = groundAt(P.x, P.z, 50); P.facing = Math.PI;
+  cam.yaw = 0; cam.pitch = .22; cam.dist = 5;
+  camera.position.set(P.x, P.y + 4, P.z + 5);
+  toast(`${cls.title} · ${R.name}. Walk down to ${PROFS[R.prof].short} and press E to ask a question.`, 4200);
+}
+function leaveClass() {
+  const R = roomAt(P.x, P.z); if (!R) return;
+  if (profOpen) closeProf();
+  const l = lmByName(R.style === 'austin' ? 'Austin Hall' : 'Wasserstein Hall');
+  if (l) { const a = R.style === 'austin' ? approachPoint(l, l.x, l.z + 40) : approachPoint(l, l.x - 40, l.z); teleport(a.x, a.z); }
+  else teleport(SPAWN.x, SPAWN.z);
+  cam.dist = innerWidth < 600 ? 12 : 9;
+  toast(`You left ${R.cls.title}.`, 1800);
+}
+
 /* ---------------- boot ---------------- */
 buildMenu();
 setSweater(settings.sweater);
@@ -2250,6 +2534,7 @@ startNet();
     drawBase();
     buildNPCs();
     buildProfessors(data.features || {});
+    buildClassrooms();
     lmTags.push(...LANDMARKS.slice(lmTags.length).map(l => { const d = document.createElement('div'); d.className = 'tag lm'; d.textContent = l.name; d.style.display = 'none'; document.body.appendChild(d); return d; }));
     const gate = data.features?.johnston, st = LM['John Harvard Statue'];
     if (gate && st) {
@@ -2258,6 +2543,7 @@ startNet();
     }
     worldReady = true;
     $('#playFree').disabled = false; $('#playFree').textContent = 'Enter the Yard';
+    $('#playClass').disabled = false;
     buildMenu();
   } catch (err) {
     console.error(err);

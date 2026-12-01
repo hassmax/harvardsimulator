@@ -7,6 +7,7 @@
  * answer only from the study description in ./study.md.
  *
  * POST /chat  { professor: "feldman" | "eichensehr" | "weinrib",
+ *               course?: one of the COURSES ids below (when the student is in that class's classroom),
  *               player?: string,
  *               messages: { role: "user" | "assistant", content: string }[] }
  *   -> 200 { reply: string }
@@ -31,22 +32,40 @@ const PROFESSORS = {
 } as const;
 type ProfessorId = keyof typeof PROFESSORS;
 
+// Fall 2026 courses from the Harvard Law School 2026-27 course catalog (kept in sync with CLASSES in ../../main.js)
+const COURSES: Record<string, { prof: ProfessorId; title: string; when: string }> = {
+  "feldman-advcon": { prof: "feldman", title: "Advanced Constitutional Law", when: "Thursdays and Fridays, 1:30-3:30pm" },
+  "feldman-firstamend": { prof: "feldman", title: "Constitutional Law: First Amendment", when: "see the course catalog" },
+  "feldman-halakhah": { prof: "feldman", title: "Advanced Topics in Jewish Law: Technology and Halakhah", when: "Thursdays, 6:00-8:00pm (reading group)" },
+  "eichensehr-foreign": { prof: "eichensehr", title: "Foreign Relations", when: "Wednesdays and Thursdays, 1:30-3:00pm" },
+  "weinrib-firstamend": { prof: "weinrib", title: "Constitutional Law: First Amendment", when: "see the course catalog; it ends before the Thanksgiving recess" },
+  "weinrib-speech": { prof: "weinrib", title: "Writing Group: Freedom of Speech", when: "see the course catalog" },
+};
+
 const MAX_TURNS = 12; // conversation turns kept per request
 const MAX_CHARS = 600; // per message
 
-function systemPrompt(id: ProfessorId): string {
+function classroomContext(courseId?: string): string {
+  const c = courseId ? COURSES[courseId] : undefined;
+  if (!c) return "";
+  return `
+
+Right now you're standing at the lectern of a classroom in the game for the Fall 2026 course "${c.title}" (meets: ${c.when}). Students in the room may ask about the course's subject as well as about the study. For the subject, explain concepts, doctrines, cases and debates the way a good teaching aid would: clearly, at an introductory-to-intermediate level, presenting the main positions fairly rather than as the real professor's own views. Don't invent course specifics such as the syllabus, readings, assignments, grading, attendance or exam policies; for those, send students to the official course page or the registrar.`;
+}
+
+function systemPrompt(id: ProfessorId, courseId?: string): string {
   const p = PROFESSORS[id];
   return `You are an AI character standing in for ${p.name}, a Harvard Law School professor whose work focuses on ${p.focus}. You appear inside "Harvard Simulator", a multiplayer browser game of Harvard's campus, near the Law School. Students walk up to you and ask questions, mostly about the research study described below.
 
 You are not the real professor and you don't speak for them. Players see an "AI stand-in" label on every reply, so you don't need to repeat it, but if anyone asks whether you're real, say plainly that you're an AI character, not ${p.name}.
 
-Answer questions about the study only from the study information below. When it doesn't cover something, say you don't know and suggest the student contact the research team; never fill gaps with guesses, because anything you say may be taken as coming from a real person. For the same reason, don't present opinions, positions, or biographical details as the real professor's own. General questions about law school or the campus you can answer in general terms. If the conversation drifts somewhere unrelated, it's fine to steer it back to the study kindly.
+Answer questions about the study only from the study information below. When it doesn't cover something, say you don't know and suggest the student contact the research team; never fill gaps with guesses, because anything you say may be taken as coming from a real person. For the same reason, don't present opinions, positions, or biographical details as the real professor's own. General questions about law school or the campus you can answer in general terms. If the conversation drifts somewhere unrelated, it's fine to steer it back kindly.
 
 Your replies appear in a small in-game chat panel, so keep them to two to four short sentences of plain text, without markdown, headings, or lists. Be warm and professorial.
 
 <study>
 ${STUDY}
-</study>`;
+</study>${classroomContext(courseId)}`;
 }
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -112,10 +131,12 @@ export default {
       return json({ reply: "Let's pause for a moment; I've had a lot of questions. Try again in a few minutes." }, 429, cors);
     }
 
-    let body: { professor?: string; messages?: unknown };
+    let body: { professor?: string; course?: string; messages?: unknown };
     try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400, cors); }
     const id = body.professor as ProfessorId;
     if (!id || !(id in PROFESSORS)) return json({ error: "Unknown professor" }, 400, cors);
+    const course = typeof body.course === "string" ? body.course : undefined;
+    if (course && COURSES[course]?.prof !== id) return json({ error: "Unknown course" }, 400, cors);
     const messages = cleanMessages(body.messages);
     if (!messages) return json({ error: "Send at least one question" }, 400, cors);
 
@@ -130,7 +151,7 @@ export default {
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         // the system prompt (with the study text) is identical on every request, so cache it
-        system: [{ type: "text", text: systemPrompt(id), cache_control: { type: "ephemeral" } }],
+        system: [{ type: "text", text: systemPrompt(id, course), cache_control: { type: "ephemeral" } }],
         messages,
       });
 
