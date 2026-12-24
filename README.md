@@ -1,18 +1,44 @@
-# Harvard Simulator
+# Crimson Heat
 
-Harvard and its neighbourhood in your browser, at real-world scale. The map is generated from **OpenStreetMap** data: about 2,350 real building footprints with OSM heights, levels and roof shapes, every mapped street, sidewalk, path and bridge, the lawns, the Charles River, fences, and around 1,200 mapped street trees.
+An open-world game set at Harvard, in your browser. It's the hottest October on record in Cambridge: take jobs, take cars, outrun the campus police, or go to class.
 
-**Coverage:** from the Charles (Weld Boathouse and Anderson Bridge) north through the river Houses, Harvard Square, Harvard Yard, the North Yard and the **Law School** (Langdell, Austin, Wasserstein, Hauser, Pound, Gannett House and others), up through Avon Hill to **9 Bowdoin Street**.
+It's an original game in the open-world crime genre, and a parody. It isn't affiliated with or endorsed by Harvard University or any game publisher. The story's characters are fictional. Weapons fire paint and fireworks, everyone who goes down gets back up, and the AI professors and other players can't be attacked.
+
+The map is Harvard and its neighbourhood at real-world scale, generated from **OpenStreetMap**: about 2,350 real building footprints, every mapped street and path, and the Charles. It runs from Weld Boathouse north through the river Houses, Harvard Square, the Yard and the Law School, up to **9 Bowdoin Street**.
 
 **Things to do**
-- Walk, run, jump and bike around campus. Fall into the Charles if you like.
-- Rub John Harvard's foot (`E` at the statue).
-- Three speedruns, each with a saved personal best: **Yard Dash**, **Law School Run** (Yard → Law School → 9 Bowdoin St), and **River to Avon Hill**.
-- Open the campus map (`M`) and click a landmark to fast-travel there.
-- The HUD shows your current street name and neighbourhood.
-- About 230 shops, restaurants and cafés from OSM, Mass Ave included, have their real names on signs on their buildings' street side.
-- Touch controls work on phones.
-- **Multiplayer and chat:** everyone who opens the link shares the same campus. You see other players walking, biking and swimming, with name tags. Press `Enter` to chat; messages appear in the chat log and as speech bubbles.
+- **Jobs:** five story missions for Quincy and Nell, from stealing a Crimson GT to robbing Widener. Step into the pink light marked `Q` on the map.
+- **Drive:** take any car with `F`. Traffic keeps right, stops at signals and reacts to you. Cars drift, dent, burn and explode.
+- **Heat:** break the law and the campus police come, up to a helicopter and Enforcer trucks at five bars. Break their line of sight to lose them.
+- **Shops:** about 230 real shops, restaurants and cafés. Eat to heal, buy paint, or hold them up.
+- **Campus:** three foot and bike speedruns with saved bests, fast travel from the map (`M`), and John Harvard's foot (`E`).
+- **Day, night and weather:** a day lasts 24 minutes. `T` skips two hours and `X` changes the weather.
+- **Multiplayer and chat:** everyone who opens the link shares the campus and sees each other walking, biking, swimming and driving. Traffic, police and missions run separately for each player.
+
+## Controls
+| On foot | | Driving | | Anywhere | |
+|---|---|---|---|---|---|
+| `WASD` | move | `W` `S` | gas, brake | `M` | map, travel |
+| `Shift` | run | `A` `D` | steer | `C` | classes (on foot) |
+| `Space` | jump | `Space` | handbrake | `T` / `X` | time / weather |
+| `F` | take a car | `F` | get out | `Enter` | chat |
+| `E` | talk, shop, hold up | `Q` | radio | `Esc` | pause |
+| `1`–`4` | weapons | `H` | horn | | |
+| Right / left mouse | aim / fire | `V` | camera | | |
+| `B` | bike | | | | |
+
+Touch controls appear on phones.
+
+## Graphics
+Everything is drawn with three.js r160 and custom shaders: physically based materials, a moving sun and clouds, cascaded shadows, ambient occlusion, screen-space reflections, god rays, bloom, motion blur, and rooms you can see into behind the windows. Pick **Low, Medium, High or Ultra** on the title screen or in the pause menu. The game lowers its resolution, then its quality, if the frame rate drops.
+
+| File | What it does |
+|---|---|
+| `main.js` | map building, player, camera, multiplayer, professors, classes |
+| `js/game.js` | traffic, pedestrians, police, weapons, shops, missions |
+| `js/gfx.js` | sky, shadows, material shaders, post-processing |
+| `js/people.js`, `js/cars.js`, `js/world.js` | characters, vehicles, trees, lamps, signals, particles |
+| `js/audio.js` | synthesised sound effects and radio |
 
 ### Professors (AI stand-ins)
 Profs. Noah Feldman, Kristen Eichensehr and Laura Weinrib stand around the Law School:
@@ -25,7 +51,7 @@ Walk up and press `E` to ask about their Fall 2026 courses, or ask in public cha
 They're AI characters, labelled "AI stand-in" everywhere, not the real professors. Every professor, in class or on campus, answers from their course's catalog description and from the real professor's own published work. Claude finds that work with web search before answering, attributes views to specific works, and the sources appear under each answer. Answers come from a small Cloudflare Worker that keeps the Claude API key out of the public site; see [`professor-api/README.md`](professor-api/README.md) to deploy it.
 
 ### Fall 2026 classes
-Click the red **🎓 Go to class** button, or press `C`, to see **every Fall 2026 Harvard Law School course, listed by professor**: 271 course offerings taught by 217 faculty, with meeting times and real room codes from the HLS 2026–27 course catalog. Search by professor, course or room.
+Click **Classes**, or press `C` on foot, to see **every Fall 2026 Harvard Law School course, listed by professor**: 271 course offerings taught by 217 faculty, with meeting times and real room codes from the HLS 2026–27 course catalog. Search by professor, course or room.
 
 Pick a course and that professor's AI stand-in loads into a new classroom for it:
 - Courses held in Austin Hall, including all of Feldman's, use an Austin classroom: wood-panelled front, three green chalkboards, globe lights.
@@ -74,10 +100,6 @@ python3 tools/build_campus.py   # processes it → data/campus.json (what the ga
 
 Where OSM has no height for a building, the height is estimated from its type and footprint. The House tower positions and some façade materials are approximations.
 
-## Controls
-`WASD`/arrows move · `Shift` run · `Space` jump · `B` bike · `E` interact · `M` map · `Enter` chat · drag to look · scroll to zoom · `Esc` menu · `R` restart a run
-
-
 ### Reference photos
 The Law School buildings were modelled from these Wikimedia Commons photos. The photos are not included in the game.
 
@@ -91,3 +113,5 @@ The Law School buildings were modelled from these Wikimedia Commons photos. The 
 
 ## Credits
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
+
+The Crimson GT is adapted from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick (DGG) for Khronos, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), based on a public-domain model by Unity Fan. `tools/build_car.mjs` merges and simplifies it and removes its logos and textures. All other models, textures, sound effects and music are generated by the game's own code.

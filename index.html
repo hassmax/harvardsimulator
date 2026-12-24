@@ -3,45 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Harvard Simulator</title>
-<meta name="description" content="Walk, bike and speedrun a stylised Harvard campus in your browser.">
+<title>Crimson Heat</title>
+<meta name="description" content="An open-world driving and heist game set on a real-scale Harvard campus, in your browser.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app"></div>
 
-<!-- Start screen -->
-<div id="start" class="overlay">
-  <div class="card">
-    <div class="crest">VE<br>RI<br>TAS</div>
-    <h1>Harvard Simulator</h1>
-    <p class="sub">Harvard and its neighbourhood at real-world scale, built from OpenStreetMap: the Yard, the Law School, Harvard Square, the river Houses and the Charles, and Avon Hill up to 9 Bowdoin Street.</p>
-    <label class="field">Your name
-      <input id="nameInput" maxlength="18" placeholder="e.g. Elle Woods" autocomplete="off">
-    </label>
-    <div class="field">Sweater
-      <div id="swatches" class="swatches"></div>
-    </div>
-    <div class="modes">
-      <button id="playFree" class="btn primary" disabled>Loading map…</button>
-      <button id="playClass" class="btn primary" disabled>🎓 Go to a class</button>
-    </div>
-    <div class="field">Speedruns</div>
+<!-- Title screen -->
+<div id="start" class="overlay title">
+  <div class="panel">
+    <p class="kicker">Cambridge, Massachusetts. The hottest October on record.</p>
+    <h1>Crimson<br><i>Heat</i></h1>
+    <p class="sub">An open-world game set at Harvard, at real-world scale. Take jobs, take cars, take a class.</p>
+    <div class="modes"><button id="playFree" class="btn primary" disabled>Loading…</button><button id="playClass" class="btn" disabled>Go to a class</button></div>
+    <label class="field">Your name <input id="nameInput" maxlength="18" placeholder="e.g. Sam" autocomplete="off"></label>
+    <div class="two"><div class="field">Play as <div id="builds" class="seg"></div></div><label class="field">Graphics <select class="quality"></select></label></div>
+    <div class="field">Sweater <div id="swatches" class="swatches"></div></div>
+    <div class="field">Foot and bike speedruns</div>
     <div id="runs" class="modes runs"></div>
     <p id="bestLine" class="best"></p>
     <p id="onlineLine" class="best"></p>
-    <div class="controls">
-      <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
-      <span><kbd>B</kbd> bike</span><span><kbd>E</kbd> interact</span><span><kbd>M</kbd> map / travel</span>
-      <span><kbd>Drag</kbd> camera</span><span><kbd>Scroll</kbd> zoom</span><span><kbd>Enter</kbd> chat</span>
-    </div>
+    <p class="legal">A parody. Not affiliated with or endorsed by Harvard University. All characters in the story are fictional. Weapons fire paint and fireworks, and everybody gets back up.</p>
   </div>
 </div>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="zone">Harvard Yard</div>
-  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="radar"><canvas id="minimap" width="360" height="360"></canvas><div id="hp" class="bar"><i></i></div><div id="ar" class="bar"><i></i></div></div>
+  <div id="purse"><div id="cash">$0</div><div id="cashd"></div><div id="stars"></div><div id="wpn"></div></div>
+  <div id="help"></div>
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="prog"><span></span><div><i></i></div></div>
+  <div id="obj"></div>
+  <div id="subs"></div>
+  <div id="mtitle"></div>
+  <div id="passed"></div>
+  <div id="big"></div>
+  <div id="vname"></div>
+  <div id="radio"></div>
   <div id="dash" class="hidden">
     <div id="dashTime">0:00.00</div>
     <div id="dashNext">Next: —</div>
@@ -49,12 +51,12 @@
   </div>
   <div id="card" class="hidden"><b id="cardTitle"></b><span id="cardText"></span></div>
   <div id="toast"></div>
-  <div id="hint">WASD move · Shift run · Space jump · B bike · E interact · M map · Enter chat · Esc menu</div>
+  <div id="hint"></div>
   <div id="speed"></div>
   <div id="street"></div>
   <div id="hudBtns">
-    <button id="classBtn" class="hbtn big" type="button">🎓 Go to class <kbd>C</kbd></button>
-    <button id="leaveBtn" class="hbtn hidden" type="button">🚪 Leave class</button>
+    <button id="classBtn" class="hbtn" type="button">Classes <kbd>C</kbd></button>
+    <button id="leaveBtn" class="hbtn hidden" type="button">Leave class</button>
   </div>
   <div id="online" title="Players on campus right now">● connecting…</div>
   <div id="chat">
@@ -74,10 +76,8 @@
   <div id="touch">
     <div id="stick"><div id="knob"></div></div>
     <div class="tbtns">
-      <button data-k="Enter">💬</button>
-      <button data-k="KeyE">E</button>
-      <button data-k="KeyB">🚲</button>
-      <button data-k="Space">⤒</button>
+      <button data-k="Enter">Chat</button><button data-k="KeyM">Map</button><button data-k="swap">Swap</button><button data-k="aim">Aim</button>
+      <button data-k="KeyE">Use</button><button data-k="KeyF">Car</button><button data-k="Space">Jump<br>brake</button><button data-k="fire">Fire</button>
     </div>
   </div>
 </div>
@@ -108,10 +108,14 @@
     <h2>Paused</h2>
     <div class="modes">
       <button id="resume" class="btn primary">Resume</button>
-      <button id="toClasses" class="btn">🎓 Go to class</button>
+      <button id="toClasses" class="btn">Go to class</button>
       <button id="toFree" class="btn">Free roam</button>
       <button id="toMenu" class="btn">Change name / sweater</button>
     </div>
+    <label class="field">Graphics <select class="quality"></select></label>
+    <div class="keys"><div><h3>On foot</h3><p><kbd>WASD</kbd> move</p><p><kbd>Shift</kbd> run</p><p><kbd>Space</kbd> jump</p><p><kbd>F</kbd> take a car</p><p><kbd>E</kbd> talk, shop, hold up</p><p><kbd>1</kbd>–<kbd>4</kbd> weapons</p><p><kbd>Right mouse</kbd> aim</p><p><kbd>Left mouse</kbd> punch or fire</p><p><kbd>B</kbd> bike</p></div>
+    <div><h3>Driving</h3><p><kbd>W</kbd> <kbd>S</kbd> gas, brake</p><p><kbd>A</kbd> <kbd>D</kbd> steer</p><p><kbd>Space</kbd> handbrake</p><p><kbd>F</kbd> get out</p><p><kbd>Q</kbd> radio</p><p><kbd>H</kbd> horn</p><p><kbd>V</kbd> camera</p></div>
+    <div><h3>Anywhere</h3><p><kbd>M</kbd> map, travel</p><p><kbd>C</kbd> classes</p><p><kbd>T</kbd> skip two hours</p><p><kbd>X</kbd> change weather</p><p><kbd>Enter</kbd> chat</p><p><kbd>Esc</kbd> pause</p></div></div>
   </div>
 </div>
 
@@ -128,7 +132,7 @@
   </div>
 </div>
 
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="main.js"></script>
 </body>
 </html>
