@@ -26,12 +26,15 @@ jobs:
         run: |
           mkdir _site
           cp index.html main.js style.css .nojekyll _site/
-          cp -r data _site/data
+          cp -r data js assets _site/
           rm -f _site/data/osm_raw.json
           # cache-bust: a fresh page always loads the matching script, styles and data
           v="${GITHUB_SHA::8}"
           sed -i "s#src=\"main.js\"#src=\"main.js?v=$v\"#; s#href=\"style.css\"#href=\"style.css?v=$v\"#" _site/index.html
           grep -q "main.js?v=$v" _site/index.html
+          # the modules import each other by relative path: version those too, all with the same tag
+          sed -i -E "s#(from '\./[A-Za-z/]+\.js)'#\1?v=$v'#" _site/main.js _site/js/*.js
+          grep -q "game.js?v=$v" _site/main.js
       - uses: actions/configure-pages@v5
         with:
           enablement: true
